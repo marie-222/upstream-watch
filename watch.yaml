@@ -52,7 +52,7 @@ watch:
   - name: neovide
     source: https://ungh.cc/repos/neovide/neovide/releases/latest
     pattern: '"name":"(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
-    have: 0.17.4
+    have: 0.17.6
     notes: >-
       自前のパッチ版（https://github.com/small-gear-lab/apt-packaging の packaging/neovide/patches と winit-patches、
       docs/neovide-patched.md）が、新しい版にそのまま当たるか見る。パッチが触るのは src/window/wrapper/、
@@ -63,6 +63,8 @@ watch:
       ウィンドウを閉じるときの EGL の扱い（パッチ 0007）が変わったかを明記する。
       0.17.4 では、Cargo.toml に [patch.crates-io] が無くなり（ビルドスクリプトが作る）、renderer/mod.rs の
       default_background が background に改名されて、パッチ 0009 を直した。同じ種類の変更が無いかも見る。
+      0.17.6 では、src/cmd_line.rs で upstream が argv_chdir の直前に macOS 専用の関数を足し、パッチ 0001 が
+      衝突した（他の 11 本は自動で merge できた）。同じ場所への変更が無いかも見る。
 
   - name: neovim
     source: https://ungh.cc/repos/neovim/neovim/releases/latest
@@ -90,7 +92,7 @@ watch:
   - name: libssl4
     source: https://raw.githubusercontent.com/openssl/openssl/openssl-4.1/CHANGES.md
     pattern: '^### Changes between 4\.\d+(?:\.\d+)? and (4\.1\.\d+) \[(\d{1,2} \w{3} \d{4})\]'
-    have: 4.1.0
+    have: 4.1.1
     notes: >-
       OpenSSL 4.1 系（openssl-4.1 ブランチ）の版を見る。未リリースの見出し（日付が xx XXX xxxx）は pattern に当たらないので無視される。
       4.2 が出たら、このブランチ名と pattern を openssl-4.2 に替える（見出しが 4.1 までしか当たらない）。
@@ -98,6 +100,9 @@ watch:
       自前の deb（packaging/openssl4）は Ubuntu の openssl 4.0.3-1ubuntu1 の debian/ を削ったものを、4.1.0 の upstream の
       tarball に載せている（Ubuntu にはまだ 4.1 が無い）。パッチが当たるか、libssl4.symbols の差分（新しいシンボルの版）を見る。
       Ubuntu 側が 4.1 以降を出したら、そちらの debian/ に載せ替える（pull-lp-source で差分を見る。クラウドからは読めない）。
+      4.1.1 では、crypto/provider_core.c の provider_activate_fallbacks() に、明示ロード済みの fallback を再利用する分岐が
+      入り、FIPS fallback のパッチ（fips/crypto-Fallback-to-default-provider-when-FIPS-provider.patch）が当たらなくなって
+      直した。この関数と、crypto/provider_predefined.c の変更が無いかも見る。
 
   - name: tree-sitter-cli
     source: https://ungh.cc/repos/tree-sitter/tree-sitter/releases/latest
