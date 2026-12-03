@@ -68,8 +68,8 @@ watch:
 
   - name: neovim
     source: https://ungh.cc/repos/neovim/neovim/releases/latest
-    pattern: '"name":"Nvim (\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
-    have: 0.12.6
+    pattern: '"tag":"v(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
+    have: 0.12.7
     notes: >-
       自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/neovim。Ubuntu の neovim の debian/ を
       新しい upstream に載せ替えたもの、docs/neovim-build.md）がそのままビルドできるか見る。ビルド依存の版の要求
