@@ -80,7 +80,7 @@ watch:
   - name: gemini-api-cli
     source: https://ungh.cc/repos/google-gemini/gemini-api-cli/releases/latest
     pattern: '"name":"v(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
-    have: 0.5.0
+    have: 0.5.1
     notes: >-
       GitHub のリリースそのもの（ungh.cc が JSON で返す。github.com と api.github.com はクラウドからは読めない）。
       自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/gemini-api-cli）は、公式のリリースの
