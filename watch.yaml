@@ -52,7 +52,7 @@ watch:
   - name: neovide
     source: https://ungh.cc/repos/neovide/neovide/releases/latest
     pattern: '"name":"(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
-    have: 0.17.6
+    have: 0.17.7
     notes: >-
       自前のパッチ版（https://github.com/small-gear-lab/apt-packaging の packaging/neovide/patches と winit-patches、
       docs/neovide-patched.md）が、新しい版にそのまま当たるか見る。パッチが触るのは src/window/wrapper/、
