@@ -149,3 +149,16 @@ watch:
       meta-wayland-keyboard.[ch]、meta-wayland-pointer.c、meta-wayland-subsurface.c、meta-wayland.c、
       src/backends/meta-settings*、data/org.gnome.mutter.gschema.xml.in、src/meson.build）に関わる変更かを明記する。
       2.6 は、マルチ GPU でのスキャンアウトの失敗の修正（LP: #2169221）だけだった。
+
+  - name: evdi (Synaptics)
+    source: https://www.synaptics.com/sites/default/files/Ubuntu/dists/stable/main/binary-amd64/Packages
+    pattern: '^Filename: pool/stable/main/amd64/evdi-(\d+\.\d+\.\d+-\d+)_amd64\.deb'
+    have: 1.15.1-197
+    notes: >-
+      Synaptics（DisplayLink）の apt リポジトリの索引。同じ名前の evdi が版ごとに並ぶので、最も新しい版を見る
+      （1.15.1-197 は 1.15.0-193 の次。-の後ろの数字はビルド番号で、数字の列として比べる）。日付は取れない。
+      自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/evdi、docs/evdi-cursor.md）は、この deb を
+      詰め替えて DKMS のソースに 1 本パッチを当てたもの。新しい版が出たら、パッチが触る evdi_gem.c（カーソルの
+      矩形の更新、evdi_was_called_by_mutter のあたり）と evdi_modeset.c（evdi_cursor_atomic_update）に変更が無いか、
+      カーソルイベント（cursor_events_enabled）の扱いが変わっていないかを明記する。パッチが入った版が出ていれば、自前の
+      パッチは要らなくなる。索引は Synaptics のサーバーで、止まったら取得失敗として通知する。
