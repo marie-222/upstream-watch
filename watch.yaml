@@ -37,7 +37,7 @@ watch:
   - name: curl
     source: https://ungh.cc/repos/curl/curl/releases/latest
     pattern: '"name":"(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
-    have: 8.23.0
+    have: 8.24.0
     notes: >-
       GitHub のリリースそのもの（ungh.cc が JSON で返す。github.com と api.github.com はクラウドからは読めない）。
       JSON の markdown フィールドはリンクと画像だけで、変更点は載っていない。リリースノートは
