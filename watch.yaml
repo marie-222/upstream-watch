@@ -150,6 +150,25 @@ watch:
       src/backends/meta-settings*、data/org.gnome.mutter.gschema.xml.in、src/meson.build）に関わる変更かを明記する。
       2.6 は、マルチ GPU でのスキャンアウトの失敗の修正（LP: #2169221）だけだった。
 
+  - name: software-properties (Ubuntu)
+    source: https://api.launchpad.net/1.0/ubuntu/+archive/primary?ws.op=getPublishedSources&source_name=software-properties&distro_series=https://api.launchpad.net/1.0/ubuntu/resolute&exact_match=true&order_by_date=true&ws.size=10
+    pattern: '"pocket": "(?:Updates|Security)",.*?"source_package_version": "([^"]+)"'
+    have: 0.120.2
+    notes: >-
+      Ubuntu 26.04（resolute）の -updates と -security に出た software-properties の版（例: 0.120.2）を見る。
+      Launchpad の API が返す JSON の source_package_version で、pocket が Proposed の行は pattern に当たらない。
+      日付は取れない。api.launchpad.net は 502 を返すことがある。一度やり直して、それでも駄目なら取得失敗として通知する。
+      自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/software-properties）は、Ubuntu の
+      debian/ の software-properties-common から packagekit と gir1.2-packagekitglib-1.0 の依存を外した（gtk と qt の
+      パッケージへ移した）だけ。版は Ubuntu の版 +smallgearlab<N>。packagekit は /etc/apt/preferences.d/small-gear-lab で
+      -1 にしてあるので、Ubuntu が次の版を出すと apt upgrade は software-properties-common を保留にする（黙って
+      packagekit を入れ直しはしない）。この通知が来たら、packaging/software-properties/build.sh fetch <新しい版>、
+      debian/ の control と changelog を新しい版に合わせて（依存を外す箇所が変わっていないか見る）build、登録、インストールをする。
+      変更点は https://changelogs.ubuntu.com/changelogs/pool/main/s/software-properties/software-properties_<新しい版>/changelog
+      にある。読んで、control の software-properties-common の Depends が変わったか、packagekit を使うコードが common に
+      入ったか（add-apt-repository や D-Bus のバックエンドが PackageKit を呼ぶようになったか）を明記する。
+      入っていれば、依存を外した版は動かなくなるので、この作り直しはやめる。
+
   - name: evdi (Synaptics)
     source: https://www.synaptics.com/sites/default/files/Ubuntu/dists/stable/main/binary-amd64/Packages
     pattern: '^Filename: pool/stable/main/amd64/evdi-(\d+\.\d+\.\d+-\d+)_amd64\.deb'
