@@ -129,27 +129,6 @@ watch:
       変更点を読める元は無い。参考に https://raw.githubusercontent.com/polloaiofficial/skills/main/README.md を見て、
       README の「preview」の注記が外れたか、CLI のコマンド（auth、model、generate、mcp）の記述が変わったかを拾う。
 
-  - name: mutter (Ubuntu)
-    source: https://api.launchpad.net/1.0/ubuntu/+archive/primary?ws.op=getPublishedSources&source_name=mutter&distro_series=https://api.launchpad.net/1.0/ubuntu/resolute&exact_match=true&order_by_date=true&ws.size=10
-    pattern: '"pocket": "(?:Updates|Security)",.*?"source_package_version": "([^"]+)"'
-    have: 50.1-0ubuntu2.6
-    notes: >-
-      GNOME の mutter の版ではなく、Ubuntu 26.04（resolute）の -updates と -security に出た mutter の版（Debian の版、
-      例: 50.1-0ubuntu2.6）を見る。Launchpad の API が返す JSON の source_package_version で、1 行にまとまっている。
-      pocket が Proposed の行は、まだ配られていないので pattern に当たらない。版は Debian の版順で比べる
-      （50.1-0ubuntu2.10 は 2.6 より新しい。数字の列として比べる）。日付は取れない。
-      api.launchpad.net は 502 を返すことがある。一度やり直して、それでも駄目なら取得失敗として通知する。
-      自前の mutter（https://github.com/small-gear-lab/apt-packaging の packaging/mutter、docs/mutter-input-method.md）は、
-      Ubuntu の mutter に input-method-v2 / virtual-keyboard-v1 のパッチを 1 本載せたもの。版は Ubuntu の版 +smallgearlab<N>
-      なので、Ubuntu が次の版を出すと apt upgrade と unattended-upgrades がパッチなしの版に黙って置き換える。
-      この通知が来たら packaging/mutter/build.sh build <新しい版> 1 で作り直し、登録、インストール、再ログインをする。
-      変更点は https://changelogs.ubuntu.com/changelogs/pool/main/m/mutter/mutter_<新しい版>/changelog にある。
-      読んで、upstream の版が変わったか（50.1 から 50.2 など。パッチが当たるか見る）、セキュリティ修正（CVE）か、
-      パッチが触るファイル（src/wayland/ の meta-wayland-input-method.[ch]、meta-wayland-text-input.[ch]、
-      meta-wayland-keyboard.[ch]、meta-wayland-pointer.c、meta-wayland-subsurface.c、meta-wayland.c、
-      src/backends/meta-settings*、data/org.gnome.mutter.gschema.xml.in、src/meson.build）に関わる変更かを明記する。
-      2.6 は、マルチ GPU でのスキャンアウトの失敗の修正（LP: #2169221）だけだった。
-
   - name: software-properties (Ubuntu)
     source: https://api.launchpad.net/1.0/ubuntu/+archive/primary?ws.op=getPublishedSources&source_name=software-properties&distro_series=https://api.launchpad.net/1.0/ubuntu/resolute&exact_match=true&order_by_date=true&ws.size=10
     pattern: '"pocket": "(?:Updates|Security)",.*?"source_package_version": "([^"]+)"'
