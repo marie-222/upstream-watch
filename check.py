@@ -40,10 +40,37 @@ def vkey(v):
     return out
 
 
-def fetch(url, timeout=30):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
+def http_get(url, headers=None, timeout=30):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read().decode("utf-8", "replace")
+
+
+def github_api(path):
+    h = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+    if os.environ.get("GITHUB_TOKEN"):  # optional: without it the limit is 60 requests an hour per address
+        h["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+    return json.loads(http_get("https://api.github.com/" + path, h))
+
+
+def fetch(url, timeout=30):
+    """The sources of watch.yaml are shared with the cloud routine, which can only read ungh.cc, raw.githubusercontent.com and a few
+    others. Here GitHub's own API is used instead of ungh.cc and tags.atom, and its answer is made to look like theirs, so the
+    patterns stay the same; if the API does not answer (rate limit, ...), the original URL is read."""
+    try:
+        m = re.fullmatch(r"https://ungh\.cc/repos/([^/]+/[^/]+)/releases/latest", url)
+        if m:
+            r = github_api(f"repos/{m.group(1)}/releases/latest")
+            return json.dumps({"release": {"id": r["id"], "tag": r["tag_name"], "name": r.get("name") or r["tag_name"],
+                                           "draft": r["draft"], "prerelease": r["prerelease"], "createdAt": r["created_at"],
+                                           "publishedAt": r["published_at"]}}, separators=(",", ":"))
+        m = re.fullmatch(r"https://github\.com/([^/]+/[^/]+)/tags\.atom", url)
+        if m:
+            tags = github_api(f"repos/{m.group(1)}/tags?per_page=100")
+            return "\n".join(f"<title>{t['name']}</title>" for t in tags)
+    except Exception as e:
+        print(f"note: GitHub API failed for {url} ({type(e).__name__}: {e}); reading the URL itself", file=sys.stderr)
+    return http_get(url, timeout=timeout)
 
 
 def latest(item, text):

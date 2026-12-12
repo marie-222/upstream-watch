@@ -26,6 +26,8 @@ github.com と api.github.com は routine から読めない（このセッシ�
 ./check.py kitty rbw  # 名前を指定
 ```
 
+取得元: `watch.yaml` の `source` は、クラウドの routine と共用なので `ungh.cc` などの URL で書いてある。`check.py` は、`https://ungh.cc/repos/<owner>/<repo>/releases/latest` と `https://github.com/<owner>/<repo>/tags.atom` だけを、GitHub の API（認証なし。上限は 1 時間に 60 回で、1 回の実行で 15 回ほど。環境変数 `GITHUB_TOKEN` があれば使う）の呼び出しに置き換え、応答を元の形に整えるので、`pattern` はそのまま効く。API が答えないときは、元の URL を読む（標準エラーに `note:` を出す）。
+
 終了コード: 0 = 新しい版なし、10 = 新しい版あり、2 = 取得・照合の失敗がある（10 より優先）。システムの Python（`/usr/bin/python3`、PyYAML 入り）で動く。
 判定までは機械的に済むので、LLM が要るのは `--new` に出た項目の変更内容（`notes` の観点）を読むときだけ。
 
