@@ -193,3 +193,47 @@ watch:
       ioctl・モジュールパラメータ（devices、video_nr、card_label、exclusive_caps）の変更を拾う。
       Ubuntu の v4l2loopback-dkms（resolute は 0.15.3-1ubuntu2）が 0.15.4 以上に追いついたら、自前の deb は要らなくなる
       （そのとき、/etc/modprobe.d と /etc/modules-load.d の 2 ファイルは自前の deb の conffile なので、残す・消すを決める）。
+
+  - name: fcitx5 (Debian)
+    source: https://sources.debian.org/api/src/fcitx5/
+    pattern: '"suites":\[[^\]]*"sid"[^\]]*\],"version":"([^"]+)"'
+    have: 5.1.25-2
+    notes: >-
+      Debian sid の fcitx5 の版（sources.debian.org の API が返す JSON で、suites に sid を含む版。日付は取れない）。
+      自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/fcitx5、docs/fcitx5-build.md）は、この Debian のパッケージングを
+      Ubuntu 26.04 向けにビルドしたもの。新しい版が出たら、packaging/fcitx5/debian を新しい Debian の debian/ に載せ替えて（変更点は
+      各 changelog に書いてある）、build.sh の ORIG の sha256 を替えて作り直す。変更点は https://salsa.debian.org/input-method-team/fcitx5 の debian/changelog。パッチが当たるか（debian/patches）、control の依存の変化（特に GTK2 フロントエンドと plasma-wayland-protocols の実行時依存、debhelper-compat の版）を明記する。
+      入力環境なので、入れ替えたら再ログインして、GTK3・GTK4・Qt・Chrome・ターミナルで入力を確かめる。
+
+  - name: fcitx5-qt (Debian)
+    source: https://sources.debian.org/api/src/fcitx5-qt/
+    pattern: '"suites":\[[^\]]*"sid"[^\]]*\],"version":"([^"]+)"'
+    have: 5.1.17-1
+    notes: >-
+      Debian sid の fcitx5-qt の版（sources.debian.org の API が返す JSON で、suites に sid を含む版。日付は取れない）。
+      自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/fcitx5-qt、docs/fcitx5-build.md）は、この Debian のパッケージングを
+      Ubuntu 26.04 向けにビルドしたもの。新しい版が出たら、packaging/fcitx5-qt/debian を新しい Debian の debian/ に載せ替えて（変更点は
+      各 changelog に書いてある）、build.sh の ORIG の sha256 を替えて作り直す。自前のものは Debian のそのまま（変更なし）。新しい版が出たら control の依存が変わっていないかだけ見る。
+      入力環境なので、入れ替えたら再ログインして、GTK3・GTK4・Qt・Chrome・ターミナルで入力を確かめる。
+
+  - name: fcitx5-gtk (Debian)
+    source: https://sources.debian.org/api/src/fcitx5-gtk/
+    pattern: '"suites":\[[^\]]*"sid"[^\]]*\],"version":"([^"]+)"'
+    have: 5.1.8-2
+    notes: >-
+      Debian sid の fcitx5-gtk の版（sources.debian.org の API が返す JSON で、suites に sid を含む版。日付は取れない）。
+      自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/fcitx5-gtk、docs/fcitx5-build.md）は、この Debian のパッケージングを
+      Ubuntu 26.04 向けにビルドしたもの。新しい版が出たら、packaging/fcitx5-gtk/debian を新しい Debian の debian/ に載せ替えて（変更点は
+      各 changelog に書いてある）、build.sh の ORIG の sha256 を替えて作り直す。GTK2 の IM モジュールを外している（rules の -DENABLE_GTK2_IM_MODULE=OFF、control の fcitx5-frontend-gtk2 の節と libgtk2.0-dev、.install と .manpages）。新しい版で、これらの場所が動いていないかを明記する。debhelper-compat は 13 に下げてある（Ubuntu 26.04 の debhelper が 13）。
+      入力環境なので、入れ替えたら再ログインして、GTK3・GTK4・Qt・Chrome・ターミナルで入力を確かめる。
+
+  - name: fcitx5-configtool (Debian)
+    source: https://sources.debian.org/api/src/fcitx5-configtool/
+    pattern: '"suites":\[[^\]]*"sid"[^\]]*\],"version":"([^"]+)"'
+    have: 5.1.18-1
+    notes: >-
+      Debian sid の fcitx5-configtool の版（sources.debian.org の API が返す JSON で、suites に sid を含む版。日付は取れない）。
+      自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/fcitx5-configtool、docs/fcitx5-build.md）は、この Debian のパッケージングを
+      Ubuntu 26.04 向けにビルドしたもの。新しい版が出たら、packaging/fcitx5-configtool/debian を新しい Debian の debian/ に載せ替えて（変更点は
+      各 changelog に書いてある）、build.sh の ORIG の sha256 を替えて作り直す。KDE を外している（rules の -DENABLE_KCM=OFF と KF6DBusAddons / KF6WindowSystem の無効化、control の kde-config-fcitx5 の節と KF6・Plasma 系のビルド依存、debian/not-installed の kcm_fcitx5.mo）。新しい版で、CMakeLists.txt の find_package（特に ENABLE_KCM の外に出た KF6 の必須化）が増えていないかを明記する。
+      入力環境なので、入れ替えたら再ログインして、GTK3・GTK4・Qt・Chrome・ターミナルで入力を確かめる。
