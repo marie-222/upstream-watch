@@ -294,3 +294,25 @@ watch:
       パッケージ名が golang-1.28 になるので、packaging/golang をコピーして名前を替え、golang-defaults の版も上げる。Go を上げたら、
       それでビルドする gitleaks、gemini-api-cli、mcp-language-server、kitty を、作り直すかを判断する。
 
+  - name: rbw
+    source: https://ungh.cc/repos/doy/rbw/releases/latest
+    pattern: '"tag":"(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
+    have: 1.15.0
+    notes: >-
+      GitHub のリリースそのもの（ungh.cc が JSON で返す。github.com と api.github.com はクラウドからは読めない。この上流のタグは v なし）。
+      Bitwarden のクライアントで、サーバーの API の変更に追従する必要があり、署名の自動化（sgl-reprepro）が頼っているので、
+      新しい版が出たら、早めに作り直す。自前の deb（packaging/rbw、docs/rbw-build.md）は、タグのソースから Ubuntu の Rust でビルドしたもの。
+      debian/changelog の版を上げて、scripts/build-in-release.sh resolute rbw で作り直し、登録して、入れ替えたあと rbw stop-agent。
+      CHANGELOG.md の Changed / Fixed、特にログイン方式、pinentry の扱い、設定ファイルの項目の変更を明記する。
+      ungh.cc は第三者のサービスで、止まったら取得失敗として通知する。
+
+  - name: ninja-build
+    source: https://ungh.cc/repos/ninja-build/ninja/releases/latest
+    pattern: '"tag":"v(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
+    have: 1.13.2
+    notes: >-
+      GitHub のリリースそのもの（ungh.cc が JSON で返す）。自前の deb（packaging/ninja-build、docs/ninja-build.md）は、タグのソースを
+      CMake の Ninja ジェネレータでビルドしたもの。Ubuntu の ninja-build と同じ上流の版の間は、版の接尾辞が +smallgearlab で、Ubuntu が
+      上流に追いつけば、そちらが自動で勝つ。新しい版が出たら、debian/changelog の版を上げて作り直す。CMakeLists.txt のオプション
+      （BUILD_TESTING、NINJA_BUILD_BINARY）と、misc/ のファイル名（補完、vim の構文）の変更を明記する。
+
