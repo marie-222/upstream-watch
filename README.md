@@ -26,7 +26,7 @@ github.com と api.github.com は routine から読めない（このセッシ�
 ./check.py kitty rbw  # 名前を指定
 ```
 
-取得元: `watch.yaml` の `source` は、クラウドの routine と共用なので `ungh.cc` などの URL で書いてある。`check.py` は、`https://ungh.cc/repos/<owner>/<repo>/releases/latest` と `https://github.com/<owner>/<repo>/tags.atom` だけを、GitHub の API の呼び出し（`gh api` があればそれ。ログイン済みなら 1 時間に 5000 回まで。なければ認証なしの HTTP で、1 時間に 60 回まで。1 回の実行で 15 回ほど。HTTP のときは環境変数 `GITHUB_TOKEN` があれば使う）の呼び出しに置き換え、応答を元の形に整えるので、`pattern` はそのまま効く。`gh` が失敗したら HTTP に、API が答えないときは元の URL に戻る（標準エラーに `note:` を出す）。
+取得元: `watch.yaml` の `source` は、クラウドの routine と共用なので `ungh.cc` などの URL で書いてある。`check.py` は、`https://ungh.cc/repos/<owner>/<repo>/releases/latest` と `https://github.com/<owner>/<repo>/tags.atom` だけを、GitHub の API の呼び出し（1. `.env` か環境変数の `GITHUB_TOKEN`：権限なしの細粒度トークン（公開情報の読み取りだけ）で、1 時間に 5000 回、`gh` のログイン不要。2. `gh api`（ログイン済みなら。ただし非公開リポジトリも読める強い権限のトークンなので、2 番手）。3. 認証なしの HTTP（1 時間に 60 回）。1 回の実行で 15 回ほど）の呼び出しに置き換え、応答を元の形に整えるので、`pattern` はそのまま効く。トークンが失敗したら `gh` に、`gh` が失敗したら HTTP に、API が答えないときは元の URL に戻る（標準エラーに `note:` を出す）。
 
 終了コード: 0 = 新しい版なし、10 = 新しい版あり、2 = 取得・照合の失敗がある（10 より優先）。システムの Python（`/usr/bin/python3`、PyYAML 入り）で動く。
 判定までは機械的に済むので、LLM が要るのは `--new` に出た項目の変更内容（`notes` の観点）を読むときだけ。
@@ -48,6 +48,11 @@ journalctl --user -u upstream-watch.service
 ## 項目を足す
 
 `watch.yaml` の `watch:` に 1 件足す。`pattern` は、その `source` を 1 行ずつ照合して、版（グループ1）と公開日（グループ2）が取れるものにする。
+
+## .env（ローカルだけ。git に入れない）
+
+`check.py` と同じ場所の `.env` に `GITHUB_TOKEN=github_pat_...` を書く（権限 600、`.gitignore` 済み）。権限のない細粒度トークン（Settings、Developer settings、Fine-grained tokens で、リポジトリは Public repositories、権限は何も付けない）で足りる。
+値は公開リポジトリに入れない。漏れても読めるのは公開情報だけだが、GitHub のシークレットスキャンが失効させる。
 
 ## watch-local.yaml（ローカルだけが読む）
 

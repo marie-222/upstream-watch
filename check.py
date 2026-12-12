@@ -46,8 +46,29 @@ def http_get(url, headers=None, timeout=30):
         return r.read().decode("utf-8", "replace")
 
 
+def load_env():
+    """KEY=value lines of .env next to this script (not in git) into os.environ; what is already set wins."""
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+    try:
+        for line in open(p, encoding="utf-8"):
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip().strip("\"'"))
+    except FileNotFoundError:
+        pass
+
+
 def github_api(path):
-    # `gh api` first (logged in: 5000 requests an hour, nothing to configure); then plain HTTP (60 an hour without a token)
+    # 1. GITHUB_TOKEN (.env or the environment): a token without permissions, public data only; 5000 requests an hour, no login needed.
+    # 2. `gh api` (logged in, but with a token that can read private repositories: the less preferred one for this).
+    # 3. plain HTTP (60 requests an hour).
+    h = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+    if os.environ.get("GITHUB_TOKEN"):
+        try:
+            return json.loads(http_get("https://api.github.com/" + path, {**h, "Authorization": "Bearer " + os.environ["GITHUB_TOKEN"]}))
+        except Exception as e:
+            print(f"note: GITHUB_TOKEN request failed for {path} ({type(e).__name__}); trying gh", file=sys.stderr)
     if shutil.which("gh"):
         try:
             r = subprocess.run(["gh", "api", "-H", "X-GitHub-Api-Version: 2022-11-28", path], capture_output=True, text=True,
@@ -55,9 +76,6 @@ def github_api(path):
             return json.loads(r.stdout)
         except Exception as e:
             print(f"note: gh api failed for {path} ({type(e).__name__}); using plain HTTP", file=sys.stderr)
-    h = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
-    if os.environ.get("GITHUB_TOKEN"):  # optional, for the plain HTTP path
-        h["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
     return json.loads(http_get("https://api.github.com/" + path, h))
 
 
@@ -203,6 +221,7 @@ def show_last(notes):
 
 
 def main():
+    load_env()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("names", nargs="*")
     ap.add_argument("--new", action="store_true")
