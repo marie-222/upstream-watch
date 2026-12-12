@@ -181,3 +181,35 @@ watch:
       矩形の更新、evdi_was_called_by_mutter のあたり）と evdi_modeset.c（evdi_cursor_atomic_update）に変更が無いか、
       カーソルイベント（cursor_events_enabled）の扱いが変わっていないかを明記する。パッチが入った版が出ていれば、自前の
       パッチは要らなくなる。索引は Synaptics のサーバーで、止まったら取得失敗として通知する。
+
+  - name: onedrive
+    source: https://ungh.cc/repos/abraunegg/onedrive/releases/latest
+    pattern: '"tag":"v(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
+    have: 2.5.11
+    notes: >-
+      GitHub のリリースそのもの（ungh.cc が JSON で返す。github.com と api.github.com はクラウドからは読めない）。
+      自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/onedrive）は、Ubuntu の onedrive
+      2.5.10-1 の debian/ を新しい upstream に載せたもの。新しい版が出たら、packaging/onedrive/build.sh を、
+      debian/changelog の版と合わせて作り直す。Ubuntu の 3 本のパッチ（001 は Makefile.in の version、002 は同じ Makefile.in の
+      DOCFILES、003 は src/config.d の disable_version_check）は、upstream の同じ場所が動くと当たらなくなる
+      （2.5.11 では 002 と 003 を直した）。DOCFILES に文書が足されていないか、config.d の該当の行が動いていないかを明記する。
+      JSON の markdown フィールドの冒頭（[!IMPORTANT] / [!CAUTION]）に、データベースの版の変更（item database version）や、
+      再同期（--resync）が要る変更が書かれていないかを必ず拾う。2.5.12 は、データベースの版が 18 から 19 に上がり、
+      初回の起動でテーブルを作り直して全件を再検証する（件数によっては長くかかる）。上げる前に、~/.config/onedrive の
+      バックアップと、2.4.x と同時に使わない注意（2.5.x は 2.4.x と互換がない）を明記する。
+      Build-Depends や Depends（ldc、libcurl、libnotify、libdbus、sqlite3）が変わっていないかも見る。
+
+  - name: v4l2loopback
+    source: https://raw.githubusercontent.com/v4l2loopback/v4l2loopback/main/ChangeLog
+    pattern: '^v4l2loopback \((\d+\.\d+\.\d+)\) unstable'
+    have: 0.15.4
+    notes: >-
+      GitHub のリリースは無く（ungh.cc は 404）、読めるのは main の ChangeLog（Debian 形式）の見出しだけ。日付は取れない。
+      未リリースの版は unstable ではないので pattern に当たらない。複数行に当たるときは、最も新しい版を見る。
+      自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/v4l2loopback、
+      docs/v4l2loopback-build.md）は、上流のリリースの tarball から DKMS のソースを詰めただけ（パッチなし）。
+      新しい版が出たら、build.sh の UPSTREAM と SHA256 を替えて作り直す（SHA256 はタグの tarball のもの）。
+      ChangeLog の見出しの下から、新しいカーネルへの対応（linux 7.x の FTBFS や oops の修正）と、
+      ioctl・モジュールパラメータ（devices、video_nr、card_label、exclusive_caps）の変更を拾う。
+      Ubuntu の v4l2loopback-dkms（resolute は 0.15.3-1ubuntu2）が 0.15.4 以上に追いついたら、自前の deb は要らなくなる
+      （そのとき、/etc/modprobe.d と /etc/modules-load.d の 2 ファイルは自前の deb の conffile なので、残す・消すを決める）。
