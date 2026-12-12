@@ -69,23 +69,28 @@ watch:
   - name: neovim
     source: https://ungh.cc/repos/neovim/neovim/releases/latest
     pattern: '"tag":"v(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
-    have: 0.12.7
+    have: 0.13.0
     notes: >-
       自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/neovim。Ubuntu の neovim の debian/ を
       新しい upstream に載せ替えたもの、docs/neovim-build.md）がそのままビルドできるか見る。ビルド依存の版の要求
       （libuv、luajit、tree-sitter ほか）と、runtime の tree-sitter クエリが要求する文法の版、CMake のオプションの変更を拾う。
       設定（vim.pack、vim.lsp、tree-sitter、extmark、msgpack-rpc）に効く変更、Neovide の最低要求版が上がったか、
       nvim-treesitter（main）が要る tree-sitter-cli の版が変わったかも明記する。
+      0.13.0 では、cmake.deps/deps.txt に固定される文法が 1 つ増え（diff）、runtime/nvim.desktop が org.neovim.nvim.desktop に
+      改名されて、debian/neovim-runtime.install が止まった。同じ種類の変更（固定される文法の増減、インストールされるファイルの名前、
+      cmake.deps/cmake/BuildTreesitterParsers.cmake の一覧）が無いかを見る。
 
   - name: gemini-api-cli
     source: https://ungh.cc/repos/google-gemini/gemini-api-cli/releases/latest
     pattern: '"name":"v(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
-    have: 0.6.0
+    have: 0.7.0
     notes: >-
       GitHub のリリースそのもの（ungh.cc が JSON で返す。github.com と api.github.com はクラウドからは読めない）。
-      自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/gemini-api-cli）は、公式のリリースの
-      gemini-api_Linux_x86_64.tar.gz を詰め替えただけなので、新しい版が出たら build.sh の版を上げて作り直す。
-      アーカイブの構成（gemini-api、LICENSE、README.md の 3 つ）や配布名が変わっていないか、
+      自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/gemini-api-cli）は、タグのソースから、自前の Go
+      （golang-go。docs/golang-build.md）でビルドしたもの。新しい版が出たら、packaging/gemini-api-cli/debian/changelog の版を上げて、
+      scripts/build-in-release.sh resolute gemini-api-cli で作り直す。go.mod の go の行（0.7.0 は 1.26.10）が、自前の Go の版を
+      超えていないか、cmd/gemini-api と .goreleaser.yaml の ldflags（main.version、main.buildTime）が変わっていないか、
+      go:generate や go:embed が増えていないかを明記する。
       認証・設定（GEMINI_API_KEY、configure、whoami）と analyze / files upload / transcribe の変更を明記する。
       ungh.cc は第三者のサービスで、止まったら取得失敗として通知する。
 
@@ -110,7 +115,10 @@ watch:
     have: 0.27.2
     notes: >-
       GitHub のリリースそのもの（ungh.cc が JSON で返す。github.com と api.github.com はクラウドからは読めない）。
-      自前の deb（packaging/tree-sitter-cli）は、公式の tree-sitter-linux-x64.gz を詰め替えただけ。
+      自前の deb（packaging/tree-sitter-cli）は、タグのソースから、Ubuntu の Rust で（cargo build --release --locked -p tree-sitter-cli、
+      既定の機能）ビルドしたもの。新しい版が出たら、debian/changelog の版を上げて、scripts/build-in-release.sh resolute tree-sitter-cli で作り直す。
+      Cargo.toml の rust-version（0.27.2 は 1.90）が Ubuntu の rustc を超えていないか、crates/cli/Cargo.toml の features（wasm が
+      既定に入ったか）を明記する。
       nvim-treesitter（main）が要求する tree-sitter-cli の下限が上がっていないか、
       https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/main/README.md を見て明記する。
       CLI のコマンド（build、generate）とパーサ ABI の変更も拾う。ungh.cc は第三者のサービスで、止まったら取得失敗として通知する。
@@ -249,4 +257,40 @@ watch:
       引数なしで実行し、登録して、apt で入れ替える。deb の Depends が変わっていないか（libgtk-3-0、libnss3 など）と、
       electron の版が上がって、26.04 以降の古い lib で動かなくならないかを明記する。ungh.cc は第三者のサービスで、止まったら取得失敗として通知する。
       Discord は公式がダウンロード用の URL しか出さず、クラウドから届くか未確認のため、この一覧には入れていない（手元で build.sh を回して確かめる）。
+
+  - name: gitleaks
+    source: https://ungh.cc/repos/gitleaks/gitleaks/releases/latest
+    pattern: '"tag":"v(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
+    have: 8.30.1
+    notes: >-
+      GitHub のリリースそのもの（ungh.cc が JSON で返す。github.com と api.github.com はクラウドからは読めない）。
+      自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/gitleaks、docs/gitleaks-build.md）は、タグのソースから
+      自前の Go でビルドしたもの（-X=github.com/zricethezav/gitleaks/v8/version.Version=v<版> で版を埋め込む）。新しい版が出たら、
+      debian/changelog の版を上げて、scripts/build-in-release.sh resolute gitleaks で作り直す。go.mod の go の行が自前の Go を超えていないか、
+      version パッケージの変数名（ldflags の -X の対象）が変わっていないか、検出ルールの追加（config/gitleaks.toml）が
+      scripts/check-publishable.sh の結果（誤検出）に効かないかを明記する。ungh.cc は第三者のサービスで、止まったら取得失敗として通知する。
+
+  - name: mcp-language-server
+    source: https://ungh.cc/repos/isaacphi/mcp-language-server/releases/latest
+    pattern: '"tag":"v(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
+    have: 0.1.1
+    notes: >-
+      GitHub のリリースそのもの（ungh.cc が JSON で返す。github.com と api.github.com はクラウドからは読めない）。
+      自前の deb（packaging/mcp-language-server、docs/mcp-language-server-build.md）は、タグのソースから自前の Go でビルドしたもの。
+      新しい版が出たら、debian/changelog の版を上げて、scripts/build-in-release.sh resolute mcp-language-server で作り直す。
+      go.mod の go の行、サポートする言語サーバー（gopls、rust-analyzer、pyright、clangd など）の追加、ツール名や引数の変更
+      （MCP クライアント側の設定に効く）を明記する。ungh.cc は第三者のサービスで、止まったら取得失敗として通知する。
+
+  - name: golang-1.27 (Debian)
+    source: https://sources.debian.org/api/src/golang-1.27/
+    pattern: '"suites":\[[^\]]*"sid"[^\]]*\],"version":"([^"]+)"'
+    have: 1.27.5-1
+    notes: >-
+      Debian sid の golang-1.27 の版（sources.debian.org の API が返す JSON で、suites に sid を含む版。日付は取れない）。
+      自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/golang、docs/golang-build.md）は、この Debian のソース
+      パッケージを Ubuntu 26.04 向けにビルドしたもの（golang-defaults は Ubuntu stonking の 2:1.27~1 を同様に）。新しい版が出たら、
+      packaging/golang/build.sh <新しい版> で作り直し（約 10 分）、登録して、golang-go などを入れ替える。上流のリリースノート
+      （https://go.dev/doc/devel/release）で、セキュリティ修正（CVE）と、標準ライブラリやツールの変更を明記する。1.28 が出たら、
+      パッケージ名が golang-1.28 になるので、packaging/golang をコピーして名前を替え、golang-defaults の版も上げる。Go を上げたら、
+      それでビルドする gitleaks、gemini-api-cli、mcp-language-server、kitty を、作り直すかを判断する。
 
