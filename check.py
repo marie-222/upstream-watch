@@ -6,12 +6,19 @@
   check.py --json          the same as JSON (for a script)
   check.py NAME ...        only these items
   check.py --file PATH     another watch.yaml (default: the one next to this script)
+  check.py --daily         what the timer runs: check, remember, and notify (desktop) about versions seen for the first time
+  check.py --history [N]   the updates found so far (newest last), from the state directory; N = how many (default 30)
+  check.py --last          the result of the last --daily run, with the notes of the newer ones
+
+State (--daily): ${XDG_STATE_HOME:-~/.local/state}/upstream-watch/{state.json,history.jsonl}. An update is notified once per version;
+the history keeps it after `have` was raised, so it is the list of what was found and already dealt with. A failing source is
+notified only on its second failure in a row.
 
 Exit status: 0 nothing newer, 10 something newer, 2 an item could not be fetched or read (it wins over 10).
 The rules are the ones of README.md: the pattern is matched line by line; group 1 is the version, group 2 the date (if any);
 lines that contain `skip` are ignored; with several matches the newest version is taken.
 """
-import argparse, json, os, re, sys, urllib.request, concurrent.futures as cf
+import argparse, datetime, json, os, re, subprocess, sys, urllib.request, concurrent.futures as cf
 import yaml
 
 UA = "upstream-watch-check/1 (+https://github.com/marie-222/upstream-watch)"
@@ -72,14 +79,109 @@ def check(item):
     return dict(name=name, have=have, latest=ver, date=date, newer=vkey(ver) > vkey(have))
 
 
+STATE_DIR = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "upstream-watch")
+
+
+def load_state():
+    try:
+        return json.load(open(os.path.join(STATE_DIR, "state.json"), encoding="utf-8"))
+    except FileNotFoundError:
+        return {"notified": {}, "errors": {}, "last": None}
+
+
+def save_state(st):
+    os.makedirs(STATE_DIR, exist_ok=True)
+    tmp = os.path.join(STATE_DIR, "state.json.tmp")
+    json.dump(st, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    os.replace(tmp, os.path.join(STATE_DIR, "state.json"))
+
+
+def notify(title, body, urgent=False):
+    try:
+        subprocess.run(["notify-send", "-a", "upstream-watch", "-i", "software-update-available",
+                        "-u", "critical" if urgent else "normal", title, body], check=True, timeout=10)
+    except Exception as e:
+        print(f"notify-send failed: {e}", file=sys.stderr)
+
+
+def daily(results, notes):
+    st = load_state()
+    now = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+    fresh, failing = [], []
+    os.makedirs(STATE_DIR, exist_ok=True)
+    for r in results:
+        n = r["name"]
+        if "error" in r:
+            st["errors"][n] = st["errors"].get(n, 0) + 1
+            if st["errors"][n] == 2:  # the second failure in a row: one failure is usually the network
+                failing.append(r)
+            continue
+        st["errors"].pop(n, None)
+        if r["newer"] and st["notified"].get(n) != r["latest"]:
+            st["notified"][n] = r["latest"]
+            fresh.append(r)
+            with open(os.path.join(STATE_DIR, "history.jsonl"), "a", encoding="utf-8") as f:
+                f.write(json.dumps(dict(found=now, name=n, have=r["have"], latest=r["latest"], date=r["date"]), ensure_ascii=False) + "\n")
+    st["last"] = dict(time=now, results=results)
+    save_state(st)
+    if fresh:
+        notify(f"upstream-watch: 新しい版 {len(fresh)} 件",
+               "\n".join(f"{r['name']}: {r['have']} → {r['latest']}" for r in fresh))
+    if failing:
+        notify(f"upstream-watch: 取得に 2 回続けて失敗 {len(failing)} 件",
+               "\n".join(f"{r['name']}: {r['error'][:80]}" for r in failing), urgent=True)
+    for r in fresh:
+        print(f"NEW   {r['name']}: {r['have']} -> {r['latest']}")
+    for r in failing:
+        print(f"FAIL  {r['name']}: {r['error']}")
+    n_new = sum(1 for r in results if r.get("newer"))
+    print(f"{now}: {len(results)} checked, {n_new} newer than have ({len(fresh)} notified now), {len(failing)} failing twice")
+
+
+def show_history(n):
+    try:
+        lines = open(os.path.join(STATE_DIR, "history.jsonl"), encoding="utf-8").read().splitlines()
+    except FileNotFoundError:
+        print("no history yet (it is written by --daily)")
+        return
+    for l in lines[-n:]:
+        e = json.loads(l)
+        print(f"{e['found'][:16].replace('T', ' ')}  {e['name']:<28} {e['have']} -> {e['latest']}  {e['date'] or ''}")
+
+
+def show_last(notes):
+    st = load_state()
+    last = st.get("last")
+    if not last:
+        print("no run yet (--daily writes it)")
+        return
+    print(f"last run: {last['time']}")
+    for r in last["results"]:
+        if "error" in r:
+            print(f"ERROR  {r['name']}: {r['error']}")
+        elif r["newer"]:
+            print(f"NEW    {r['name']}: {r['have']} -> {r['latest']} {r['date'] or ''}")
+            if notes.get(r["name"]):
+                print(f"         notes: {notes[r['name']]}")
+    print(f"{sum(1 for r in last['results'] if r.get('newer'))} newer, {len(last['results'])} checked")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("names", nargs="*")
     ap.add_argument("--new", action="store_true")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--daily", action="store_true")
+    ap.add_argument("--history", nargs="?", const=30, type=int, metavar="N")
+    ap.add_argument("--last", action="store_true")
     ap.add_argument("--file", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "watch.yaml"))
     a = ap.parse_args()
     items = yaml.safe_load(open(a.file, encoding="utf-8"))["watch"]
+    notes = {i["name"]: " ".join(str(i.get("notes", "")).split()) for i in items}
+    if a.history is not None:
+        return show_history(a.history)
+    if a.last:
+        return show_last(notes)
     if a.names:
         unknown = set(a.names) - {i["name"] for i in items}
         if unknown:
@@ -87,7 +189,12 @@ def main():
         items = [i for i in items if i["name"] in a.names]
     with cf.ThreadPoolExecutor(max_workers=8) as ex:
         results = list(ex.map(check, items))
-    notes = {i["name"]: " ".join(str(i.get("notes", "")).split()) for i in items}
+    if a.daily:
+        for r in results:
+            if r.get("newer"):
+                r["notes"] = notes[r["name"]]
+        daily(results, notes)
+        return
     for r in results:
         if r.get("newer"):
             r["notes"] = notes[r["name"]]

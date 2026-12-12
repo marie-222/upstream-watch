@@ -1,0 +1,6 @@
+[Unit]
+Description=Check the upstreams in watch.yaml for new versions (no LLM) and notify
+
+[Service]
+Type=oneshot
+ExecStart=%h/work/myrepo/upstream-watch/check.py --daily

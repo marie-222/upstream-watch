@@ -29,6 +29,20 @@ github.com と api.github.com は routine から読めない（このセッシ�
 終了コード: 0 = 新しい版なし、10 = 新しい版あり、2 = 取得・照合の失敗がある（10 より優先）。システムの Python（`/usr/bin/python3`、PyYAML 入り）で動く。
 判定までは機械的に済むので、LLM が要るのは `--new` に出た項目の変更内容（`notes` の観点）を読むときだけ。
 
+### 毎日の自動実行と通知（systemd のユーザータイマー）
+
+```
+./install-timer.sh                 # systemd/ のユニットをリンクして有効にする（毎日 07:00 + 最大 10 分のずらし。Persistent=true で、寝ていた日は起きたときに実行）
+./check.py --last                  # 直近の実行結果（新しい版は notes つき）
+./check.py --history [N]           # これまでに見つけた更新の履歴（見つけた日時、have → latest）
+journalctl --user -u upstream-watch.service
+```
+
+- `check.py --daily` が実行して、`${XDG_STATE_HOME:-~/.local/state}/upstream-watch/` に状態（`state.json`）と履歴（`history.jsonl`）を残し、**初めて見つけた版だけ**を `notify-send`（COSMIC のデスクトップ通知）で知らせる。同じ版を毎日は通知しない。
+- 取得の失敗は、2 回続けて失敗した日に 1 度だけ（緊急で）通知する。1 回だけの失敗は、ほぼ回線の都合なので静かに数える。
+- 履歴は `have` を上げたあとも残る。「見つけて、対応した更新」の一覧として読める。
+- クラウド routine（スマホ通知）は、これとは別に動いている。
+
 ## 項目を足す
 
 `watch.yaml` の `watch:` に 1 件足す。`pattern` は、その `source` を 1 行ずつ照合して、版（グループ1）と公開日（グループ2）が取れるものにする。
