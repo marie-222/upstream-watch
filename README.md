@@ -66,3 +66,17 @@ journalctl --user -u upstream-watch.service
 git commit -am "kitty の have を 0.50.0 に更新"
 git push
 ```
+
+### ブランチの先頭を追う（リリースのタグが止まっているもの）
+
+上流が長くタグを打たず、master のほうがずっと進んでいるもの（例: `usbmuxd`。リリースは 2020 年の 1.1.1 が最後）は、`https://github.com/<owner>/<repo>/commits/<branch>.atom` を `source` にして、先頭のコミットの日時を「版」として扱う。
+
+```yaml
+    source: https://github.com/libimobiledevice/usbmuxd/commits/master.atom
+    pattern: '^\s*<updated>(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})Z</updated>'
+    have: '2026-11-25T07:48:38'      # 引用符が必要（付けないと YAML が日時として読み、書式がずれて常に NEW になる）
+```
+
+- `have` は、パッケージに固定しているコミットの committer date（UTC）。ブランチに新しいコミットが入ると NEW になる。
+- 日時は同じ形の文字列なので、`check.py` の版の比較（数字は値、区切りは無視）で、新しいほうが大きくなる。
+- コミットの中身は、`notes` に書いた手順どおり、パッケージを更新する前に読む。タグが出たら、タグ追従（`releases/latest`）に切り替える。

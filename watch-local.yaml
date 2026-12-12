@@ -15,3 +15,14 @@ watch:
     have: 4.0.0
     notes: >-
       GitHub のタグの Atom フィード（動的バージョニングで、ファイルに版が無い）。日付は取れない。vmaf のビルド依存の python3-sureal のビルド依存（python3-setupmeta）。自前の deb は、packaging/ffmpeg 系のレシピ（docs/ffmpeg-build.md）。上流の新しい版は、検知した日に作り直す方針（day-1 追従）。手順: debian/changelog の先頭の版と build.sh の sha256（上流のアーカイブのもの）を新しい版に更新し、scripts/build-in-release.sh resolute <名前> で作り直して、sgl-reprepro includedeb resolute で登録する。依存の順は scripts/own-deps.py --order。
+
+  - name: usbmuxd
+    source: https://github.com/libimobiledevice/usbmuxd/commits/master.atom
+    pattern: '^\s*<updated>(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})Z</updated>'
+    have: '2026-11-25T07:48:38'
+    notes: >-
+      GitHub の master の先頭のコミットの日時（commits/master.atom の <updated>。リリースのタグは 2020 年の 1.1.1 が最後なので、タグではなくブランチを追う）。
+      have は、パッケージに固定しているコミット（78a75a3）の committer date（UTC）。新しいコミットが入ったら NEW になる。
+      自前の deb は packaging/usbmuxd（docs/usbmuxd-build.md）。手順: master の先頭のコミットを見て（変更の中身も読む）、build.sh の commit・date・sha256 と
+      debian/changelog の版（1.1.1+git<日付>.<コミットの先頭 7 文字>-1~smallgearlab26.04.1）を更新し、scripts/build-in-release.sh resolute usbmuxd で作り直して登録する。
+      上流がタグ（1.1.2 など）を打ったら、タグ追従（ungh の releases/latest）に切り替え、版を <タグ>-1~smallgearlab26.04.1 にする。
