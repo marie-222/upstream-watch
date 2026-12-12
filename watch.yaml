@@ -412,3 +412,12 @@ watch:
       GitHub のリリースそのもの（ungh.cc）。Ubuntu にパッケージがないので、自前の deb（packaging/ios-webkit-debug-proxy、docs/ios-webkit-debug-proxy-build.md）は、
       タグのソースを Ubuntu の libimobiledevice でビルドしたもの。新しい版が出たら、debian/changelog の版と build.sh の sha256 を更新して、
       scripts/build-in-release.sh resolute ios-webkit-debug-proxy で作り直し、登録する。
+
+  - name: rclone
+    source: https://ungh.cc/repos/rclone/rclone/releases/latest
+    pattern: '"tag":"v(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
+    have: 1.76.1
+    notes: >-
+      GitHub のリリースそのもの（ungh.cc）。Ubuntu の rclone は 1.60.1（ESM）なので、自前の deb（packaging/rclone、docs/rclone-build.md）は、タグからソースビルドしたもの。
+      新しい版が出たら、debian/changelog の先頭と build.sh の既定の版を更新して、scripts/build-in-release.sh resolute rclone で作り直し、登録する。
+      Go の最低版（go.mod の go 行）が、自前の golang-go（1.27）以下か確認する。
