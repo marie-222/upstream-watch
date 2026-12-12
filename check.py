@@ -5,7 +5,8 @@
   check.py --new           only the newer ones, with their `notes` (what an LLM or a person reads next)
   check.py --json          the same as JSON (for a script)
   check.py NAME ...        only these items
-  check.py --file PATH     another watch.yaml (default: the one next to this script)
+  check.py --file PATH     another watch file (repeatable; default: watch.yaml and watch-local.yaml next to this script.
+                           watch-local.yaml is for what the cloud routine cannot read: github.com)
   check.py --daily         what the timer runs: check, remember, and notify (desktop) about versions seen for the first time
   check.py --history [N]   the updates found so far (newest last), from the state directory; N = how many (default 30)
   check.py --last          the result of the last --daily run, with the notes of the newer ones
@@ -174,9 +175,11 @@ def main():
     ap.add_argument("--daily", action="store_true")
     ap.add_argument("--history", nargs="?", const=30, type=int, metavar="N")
     ap.add_argument("--last", action="store_true")
-    ap.add_argument("--file", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "watch.yaml"))
+    ap.add_argument("--file", action="append", help="a watch file (repeat for several; default: watch.yaml and watch-local.yaml next to this script)")
     a = ap.parse_args()
-    items = yaml.safe_load(open(a.file, encoding="utf-8"))["watch"]
+    here = os.path.dirname(os.path.abspath(__file__))
+    files = a.file or [p for p in (os.path.join(here, "watch.yaml"), os.path.join(here, "watch-local.yaml")) if os.path.exists(p)]
+    items = [i for f in files for i in (yaml.safe_load(open(f, encoding="utf-8")) or {}).get("watch") or []]
     notes = {i["name"]: " ".join(str(i.get("notes", "")).split()) for i in items}
     if a.history is not None:
         return show_history(a.history)

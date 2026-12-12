@@ -1,0 +1,17 @@
+# ローカルの check.py だけが読む監視対象（watch.yaml と同じ書式）。クラウドの routine は github.com を読めないので、
+# github.com の Atom フィード（タグの一覧）でしか版が取れないものを、ここに置く。
+watch:
+
+  - name: libklvanc
+    source: https://github.com/stoth68000/libklvanc/tags.atom
+    pattern: '<title>vid\.obe\.(\d+\.\d+\.\d+)</title>'
+    have: 1.6.0
+    notes: >-
+      GitHub のタグの Atom フィード（リリースも ChangeLog の版も無い。ungh も 404）。日付は取れない。自前の deb は、packaging/ffmpeg 系のレシピ（docs/ffmpeg-build.md）。上流の新しい版は、検知した日に作り直す方針（day-1 追従）。手順: debian/changelog の先頭の版と build.sh の sha256（上流のアーカイブのもの）を新しい版に更新し、scripts/build-in-release.sh resolute <名前> で作り直して、sgl-reprepro includedeb resolute で登録する。依存の順は scripts/own-deps.py --order。 ffmpeg の libklvanc（SDI の VANC）が使う。
+
+  - name: setupmeta
+    source: https://github.com/codrsquad/setupmeta/tags.atom
+    pattern: '<title>v(\d+\.\d+\.\d+)'
+    have: 3.8.0
+    notes: >-
+      GitHub のタグの Atom フィード（動的バージョニングで、ファイルに版が無い）。日付は取れない。vmaf のビルド依存の python3-sureal のビルド依存（python3-setupmeta）。自前の deb は、packaging/ffmpeg 系のレシピ（docs/ffmpeg-build.md）。上流の新しい版は、検知した日に作り直す方針（day-1 追従）。手順: debian/changelog の先頭の版と build.sh の sha256（上流のアーカイブのもの）を新しい版に更新し、scripts/build-in-release.sh resolute <名前> で作り直して、sgl-reprepro includedeb resolute で登録する。依存の順は scripts/own-deps.py --order。

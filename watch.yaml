@@ -336,3 +336,52 @@ watch:
       作ったもの。上流は debian/ を同梱する native パッケージで、Makefile が debian/control と debian/copyright を .src から作り直すため、
       packaging/mainline/debian/ の control.src、copyright.src も合わせて更新する。Makefile のビルド依存（BRANDING.mak、pkg-config の項目）の変更を明記する。
 
+  - name: ffmpeg
+    source: https://raw.githubusercontent.com/Homebrew/homebrew-core/master/Formula/f/ffmpeg.rb
+    pattern: '^\s+url "https://ffmpeg\.org/releases/ffmpeg-(\d+\.\d+(?:\.\d+)?)\.tar\.xz"'
+    have: 9.1
+    notes: >-
+      ffmpeg.org のリリースを Homebrew の formula の url の行で読む（日付は取れない）。自前の deb は、packaging/ffmpeg 系のレシピ（docs/ffmpeg-build.md）。上流の新しい版は、検知した日に作り直す方針（day-1 追従）。手順: debian/changelog の先頭の版と build.sh の sha256（上流のアーカイブのもの）を新しい版に更新し、scripts/build-in-release.sh resolute <名前> で作り直して、sgl-reprepro includedeb resolute で登録する。依存の順は scripts/own-deps.py --order。 ffmpeg は、libfdk-aac（nonfree）、libvvenc、libvmaf、libklvanc、AMF ヘッダーを含む（Ubuntu の ffmpeg より機能が多い）ので、epoch は PPA の 10 のまま（10:<版>-0+smallgearlab26.04.1）。debian/ は PPA の ffmpeg 9.1-0build6 のもの。新しい版で configure のオプション（debian/rules）や Build-Depends が変わるなら、Debian の ffmpeg の debian/ の変更も参考にする。RelNotes（doc/RELEASE_NOTES、Changelog）の API 変更（libav* の soname が上がると、obs-studio の再ビルドが要る）を明記する。
+
+  - name: fdk-aac
+    source: https://raw.githubusercontent.com/mstorsjo/fdk-aac/master/ChangeLog
+    pattern: '^(\d+\.\d+\.\d+)$'
+    have: 3.0.0
+    notes: >-
+      リリースが無い（GitHub のリリースも ungh も 404）ので、ChangeLog の先頭の版の行で読む。自前の deb は、packaging/ffmpeg 系のレシピ（docs/ffmpeg-build.md）。上流の新しい版は、検知した日に作り直す方針（day-1 追従）。手順: debian/changelog の先頭の版と build.sh の sha256（上流のアーカイブのもの）を新しい版に更新し、scripts/build-in-release.sh resolute <名前> で作り直して、sgl-reprepro includedeb resolute で登録する。依存の順は scripts/own-deps.py --order。 ffmpeg と obs-studio が使うので、soname（libfdk-aac2）が変わったら ffmpeg と obs-studio も作り直す。
+
+  - name: vvenc
+    source: https://ungh.cc/repos/fraunhoferhhi/vvenc/releases/latest
+    pattern: '"tag":"v(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
+    have: 1.13.1
+    notes: >-
+      GitHub のリリースそのもの（ungh.cc）。自前の deb は、packaging/ffmpeg 系のレシピ（docs/ffmpeg-build.md）。上流の新しい版は、検知した日に作り直す方針（day-1 追従）。手順: debian/changelog の先頭の版と build.sh の sha256（上流のアーカイブのもの）を新しい版に更新し、scripts/build-in-release.sh resolute <名前> で作り直して、sgl-reprepro includedeb resolute で登録する。依存の順は scripts/own-deps.py --order。 ffmpeg が使う（libvvenc1.12 の soname が変わると ffmpeg の再ビルドが要る）。
+
+  - name: vmaf
+    source: https://ungh.cc/repos/Netflix/vmaf/releases/latest
+    pattern: '"tag":"v(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
+    have: 3.0.0
+    notes: >-
+      GitHub のリリースそのもの（ungh.cc）。自前の deb は、packaging/ffmpeg 系のレシピ（docs/ffmpeg-build.md）。上流の新しい版は、検知した日に作り直す方針（day-1 追従）。手順: debian/changelog の先頭の版と build.sh の sha256（上流のアーカイブのもの）を新しい版に更新し、scripts/build-in-release.sh resolute <名前> で作り直して、sgl-reprepro includedeb resolute で登録する。依存の順は scripts/own-deps.py --order。 ffmpeg の libvmaf が使う（libvmaf3 の soname が変わると ffmpeg の再ビルドが要る）。ビルドに python3-sureal が要る。
+
+  - name: amf
+    source: https://ungh.cc/repos/GPUOpen-LibrariesAndSDKs/AMF/releases/latest
+    pattern: '"tag":"v(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
+    have: 1.4.29
+    notes: >-
+      GitHub のリリースそのもの（ungh.cc）。amf-codec-headers（ヘッダーだけ）で、ffmpeg の AMF エンコーダーのビルドに使う。自前の deb は、packaging/ffmpeg 系のレシピ（docs/ffmpeg-build.md）。上流の新しい版は、検知した日に作り直す方針（day-1 追従）。手順: debian/changelog の先頭の版と build.sh の sha256（上流のアーカイブのもの）を新しい版に更新し、scripts/build-in-release.sh resolute <名前> で作り直して、sgl-reprepro includedeb resolute で登録する。依存の順は scripts/own-deps.py --order。
+
+  - name: sureal
+    source: https://raw.githubusercontent.com/Netflix/sureal/master/sureal/__init__.py
+    pattern: '^__version__ = "(\d+\.\d+\.\d+)"'
+    have: 0.9.0
+    notes: >-
+      ungh のリリースは 2020 年で止まっている（v0.5.1）ので、__init__.py の __version__ で読む。vmaf のビルド依存（python3-sureal）。自前の deb は、packaging/ffmpeg 系のレシピ（docs/ffmpeg-build.md）。上流の新しい版は、検知した日に作り直す方針（day-1 追従）。手順: debian/changelog の先頭の版と build.sh の sha256（上流のアーカイブのもの）を新しい版に更新し、scripts/build-in-release.sh resolute <名前> で作り直して、sgl-reprepro includedeb resolute で登録する。依存の順は scripts/own-deps.py --order。
+
+  - name: obs-studio
+    source: https://ungh.cc/repos/obsproject/obs-studio/releases/latest
+    pattern: '"tag":"(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
+    have: 33.0.2
+    notes: >-
+      GitHub のリリースそのもの（ungh.cc。タグは v なし）。自前の deb は packaging/obs-studio（docs/obs-studio-build.md）。現状は OBS プロジェクトの PPA の 33.0.2 の orig（上流のタグと完全一致 + build_dependencies の CEF 7871 と AJA）を使っているため、新しい版の orig は、上流のタグ（submodule つき）と、CEF（flatpak のマニフェスト build-aux/com.obsproject.Studio.json の url と sha256。libcef.so は strip --strip-unneeded して使う）と、AJA の SDK から自前で組み立てる必要がある。Twitch、Restream、YouTube の鍵は、渡さない（debian/rules のコメント参照）。CEF の版（cef_binary_<n>）と、libobs の ffmpeg 依存（libav* の soname）の変更を明記する。
+

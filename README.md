@@ -47,6 +47,10 @@ journalctl --user -u upstream-watch.service
 
 `watch.yaml` の `watch:` に 1 件足す。`pattern` は、その `source` を 1 行ずつ照合して、版（グループ1）と公開日（グループ2）が取れるものにする。
 
+## watch-local.yaml（ローカルだけが読む）
+
+書式は `watch.yaml` と同じ。クラウドの routine が読めない取得元（`github.com` のタグの Atom フィードなど）でしか版が取れないものを置く。`check.py` は、`watch.yaml` と `watch-local.yaml` の両方を読む（クラウドの routine は `watch.yaml` だけ）。
+
 ## 版を上げたとき
 
 新しい版をパッケージし終えたら、該当の項目の `have` を書き換えて push する。
