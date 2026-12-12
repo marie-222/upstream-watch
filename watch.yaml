@@ -237,3 +237,16 @@ watch:
       Ubuntu 26.04 向けにビルドしたもの。新しい版が出たら、packaging/fcitx5-configtool/debian を新しい Debian の debian/ に載せ替えて（変更点は
       各 changelog に書いてある）、build.sh の ORIG の sha256 を替えて作り直す。KDE を外している（rules の -DENABLE_KCM=OFF と KF6DBusAddons / KF6WindowSystem の無効化、control の kde-config-fcitx5 の節と KF6・Plasma 系のビルド依存、debian/not-installed の kcm_fcitx5.mo）。新しい版で、CMakeLists.txt の find_package（特に ENABLE_KCM の外に出た KF6 の必須化）が増えていないかを明記する。
       入力環境なので、入れ替えたら再ログインして、GTK3・GTK4・Qt・Chrome・ターミナルで入力を確かめる。
+
+  - name: obsidian
+    source: https://ungh.cc/repos/obsidianmd/obsidian-releases/releases/latest
+    pattern: '"tag":"v(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
+    have: 1.15.1
+    notes: >-
+      GitHub のリリースそのもの（ungh.cc が JSON で返す。github.com と api.github.com はクラウドからは読めない）。
+      自前のレシピ（https://github.com/small-gear-lab/apt-packaging の packaging/obsidian、docs/vendor-debs.md）は、ベンダの .deb を
+      そのまま取って、`stable` に登録するだけ（再パッケージはしない）。新しい版が出たら、packaging/obsidian/build.sh を
+      引数なしで実行し、登録して、apt で入れ替える。deb の Depends が変わっていないか（libgtk-3-0、libnss3 など）と、
+      electron の版が上がって、26.04 以降の古い lib で動かなくならないかを明記する。ungh.cc は第三者のサービスで、止まったら取得失敗として通知する。
+      Discord は公式がダウンロード用の URL しか出さず、クラウドから届くか未確認のため、この一覧には入れていない（手元で build.sh を回して確かめる）。
+
