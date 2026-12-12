@@ -15,6 +15,20 @@ github.com と api.github.com は routine から読めない（このセッシ�
 
 本体のリポジトリに、リリース済みの版を読めるファイルがない対象は、Homebrew の formula（`raw.githubusercontent.com/Homebrew/homebrew-core/master/Formula/<頭文字>/<名前>.rb` の `url` の行）の版で代用できる。リリースから数時間で更新される。日付は取れない（`pattern` のグループ1だけ）。メインラインがリリース前の版を持つ対象（例: rustls は main が `0.24.0-dev.*`）は、リリース用のブランチ（`rel-0.23`）の `Cargo.toml` を読む。
 
+## ローカルで LLM なしに確かめる（check.py）
+
+`./check.py` が、`watch.yaml` の全項目を並列で取得し、`pattern` で最新の版を取り、`have` と比べる。23 項目で約 2 秒。ルールは上の説明と同じ（1 行ずつ照合、`skip`、複数なら最も新しい版）。
+
+```
+./check.py            # 全項目の表（NEW が新しい版あり、ERROR が取得・照合の失敗）
+./check.py --new      # 新しいものとエラーだけ。notes を添える（これを人か LLM が読む）
+./check.py --json     # JSON（スクリプト向け）
+./check.py kitty rbw  # 名前を指定
+```
+
+終了コード: 0 = 新しい版なし、10 = 新しい版あり、2 = 取得・照合の失敗がある（10 より優先）。システムの Python（`/usr/bin/python3`、PyYAML 入り）で動く。
+判定までは機械的に済むので、LLM が要るのは `--new` に出た項目の変更内容（`notes` の観点）を読むときだけ。
+
 ## 項目を足す
 
 `watch.yaml` の `watch:` に 1 件足す。`pattern` は、その `source` を 1 行ずつ照合して、版（グループ1）と公開日（グループ2）が取れるものにする。
