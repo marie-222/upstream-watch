@@ -19,7 +19,7 @@ Exit status: 0 nothing newer, 10 something newer, 2 an item could not be fetched
 The rules are the ones of README.md: the pattern is matched line by line; group 1 is the version, group 2 the date (if any);
 lines that contain `skip` are ignored; with several matches the newest version is taken.
 """
-import argparse, datetime, json, os, re, subprocess, sys, urllib.request, concurrent.futures as cf
+import argparse, datetime, json, os, re, shutil, subprocess, sys, urllib.request, concurrent.futures as cf
 import yaml
 
 UA = "upstream-watch-check/1 (+https://github.com/marie-222/upstream-watch)"
@@ -47,8 +47,16 @@ def http_get(url, headers=None, timeout=30):
 
 
 def github_api(path):
+    # `gh api` first (logged in: 5000 requests an hour, nothing to configure); then plain HTTP (60 an hour without a token)
+    if shutil.which("gh"):
+        try:
+            r = subprocess.run(["gh", "api", "-H", "X-GitHub-Api-Version: 2022-11-28", path], capture_output=True, text=True,
+                               timeout=30, check=True, env={**os.environ, "GH_PROMPT_DISABLED": "1", "NO_COLOR": "1"})
+            return json.loads(r.stdout)
+        except Exception as e:
+            print(f"note: gh api failed for {path} ({type(e).__name__}); using plain HTTP", file=sys.stderr)
     h = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
-    if os.environ.get("GITHUB_TOKEN"):  # optional: without it the limit is 60 requests an hour per address
+    if os.environ.get("GITHUB_TOKEN"):  # optional, for the plain HTTP path
         h["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
     return json.loads(http_get("https://api.github.com/" + path, h))
 
