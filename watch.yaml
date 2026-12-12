@@ -316,3 +316,23 @@ watch:
       上流に追いつけば、そちらが自動で勝つ。新しい版が出たら、debian/changelog の版を上げて作り直す。CMakeLists.txt のオプション
       （BUILD_TESTING、NINJA_BUILD_BINARY）と、misc/ のファイル名（補完、vim の構文）の変更を明記する。
 
+  - name: git
+    source: https://raw.githubusercontent.com/Homebrew/homebrew-core/master/Formula/g/git.rb
+    pattern: '^\s+url "https://mirrors\.edge\.kernel\.org/pub/software/scm/git/git-(\d+\.\d+\.\d+)\.tar\.xz"'
+    have: 2.56.1
+    notes: >-
+      git/git には GitHub のリリースが無い（ungh.cc も 404）ので、Homebrew の formula の url の行（kernel.org の tarball の版）で代用する。日付は取れない。
+      自前の deb（packaging/git、docs/git-build.md）は、Ubuntu の debian/ からパッチを外して新しい版に載せたもの。
+      新しい版を作るときは、必ず docs/git-build.md の「What was changed」の手順で、Ubuntu のパッチ（apt-get source git の debian/patches）が
+      新しい版に入っているかを、内容で確かめ直す。2.56.x 以外の版では、確認が済むまでビルドしない。Documentation/RelNotes/<版>.adoc の
+      セキュリティ関連の項目と、Rust 関連（Cargo.toml、NO_RUST）の変更を明記する。
+
+  - name: mainline
+    source: https://ungh.cc/repos/bkw777/mainline/releases/latest
+    pattern: '"tag":"v(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
+    have: 1.4.15
+    notes: >-
+      GitHub のリリースそのもの（ungh.cc が JSON で返す。タグは v つき）。自前の deb（packaging/mainline、docs/mainline-build.md）は、タグのソースから
+      作ったもの。上流は debian/ を同梱する native パッケージで、Makefile が debian/control と debian/copyright を .src から作り直すため、
+      packaging/mainline/debian/ の control.src、copyright.src も合わせて更新する。Makefile のビルド依存（BRANDING.mak、pkg-config の項目）の変更を明記する。
+
