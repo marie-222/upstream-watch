@@ -381,7 +381,7 @@ watch:
   - name: obs-studio
     source: https://ungh.cc/repos/obsproject/obs-studio/releases/latest
     pattern: '"tag":"(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
-    have: 33.0.2
+    have: 33.0.3
     notes: >-
       GitHub のリリースそのもの（ungh.cc。タグは v なし）。自前の deb は packaging/obs-studio（docs/obs-studio-build.md）。現状は OBS プロジェクトの PPA の 33.0.2 の orig（上流のタグと完全一致 + build_dependencies の CEF 7871 と AJA）を使っているため、新しい版の orig は、上流のタグ（submodule つき）と、CEF（flatpak のマニフェスト build-aux/com.obsproject.Studio.json の url と sha256。libcef.so は strip --strip-unneeded して使う）と、AJA の SDK から自前で組み立てる必要がある。Twitch、Restream、YouTube の鍵は、渡さない（debian/rules のコメント参照）。CEF の版（cef_binary_<n>）と、libobs の ffmpeg 依存（libav* の soname）の変更を明記する。
 
