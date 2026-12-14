@@ -26,3 +26,15 @@ watch:
       自前の deb は packaging/usbmuxd（docs/usbmuxd-build.md）。手順: master の先頭のコミットを見て（変更の中身も読む）、build.sh の commit・date・sha256 と
       debian/changelog の版（1.1.1+git<日付>.<コミットの先頭 7 文字>-1~smallgearlab26.04.1）を更新し、scripts/build-in-release.sh resolute usbmuxd で作り直して登録する。
       上流がタグ（1.1.2 など）を打ったら、タグ追従（ungh の releases/latest）に切り替え、版を <タグ>-1~smallgearlab26.04.1 にする。
+
+  - name: cloudflare-warp
+    source: https://pkg.cloudflareclient.com/dists/resolute/main/binary-amd64/Packages
+    pattern: '^Version: (\d+\.\d+\.\d+\.\d+)$'
+    have: 2026.9.3927.0
+    notes: >-
+      Cloudflare の apt リポジトリの索引（resolute の main）。日付は取れない。Cloudflare にはまだ stonking のスイートが無いので、resolute の索引を読む。
+      自前のレシピ（https://github.com/small-gear-lab/apt-packaging の packaging/cloudflare-warp、docs/vendor-debs.md）は、ベンダの deb を
+      そのまま取って、`stable` に登録するだけ（再パッケージはしない。Cloudflare のソースは apt から外してある）。新しい版が出たら、
+      packaging/cloudflare-warp/build.sh を引数なしで実行し（InRelease の署名、Packages、deb の sha256 を順に検証する）、
+      SGL_REPREPRO_RELEASE=stable sgl-reprepro includedeb stable <deb> で登録して、apt で入れ替える。
+      deb の Depends が変わっていないか（libpcap0.8、libtss2、libwebkit2gtk-4.1-0 など）を明記する。
