@@ -398,7 +398,7 @@ watch:
   - name: gyazo-mcp-server
     source: https://ungh.cc/repos/ishii-masaki-646/gyazo-mcp-server/releases/latest
     pattern: '"tag":"v(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
-    have: 0.9.0
+    have: 0.9.1
     notes: >-
       自作（ishii-masaki-646/gyazo-mcp-server）。自前の deb は packaging/gyazo-mcp-server（docs/gyazo-mcp-server-build.md）で、
       タグのソースから Ubuntu の Rust でビルドしたもの。鍵や token は deb に入れない。
