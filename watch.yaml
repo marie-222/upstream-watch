@@ -27,7 +27,7 @@ watch:
   - name: rustls-ffi
     source: https://raw.githubusercontent.com/rustls/rustls-ffi/main/CHANGELOG.md
     pattern: '^## (\d+\.\d+\.\d+) \((\d{4}-\d{2}-\d{2})\)'
-    have: 0.15.7
+    have: 0.15.8
     notes: >-
       新しい版のセキュリティ節（### Security）と、C API の変更（追加・削除・名前の変更）を拾う。
       自前の rustls-ffi-quic（https://github.com/small-gear-lab/rustls-ffi-quic）は、この版の上に QUIC API を載せているので、
@@ -43,9 +43,12 @@ watch:
       JSON の markdown フィールドはリンクと画像だけで、変更点は載っていない。リリースノートは
       https://raw.githubusercontent.com/curl/curl/curl-<版の . を _ にしたもの>/RELEASE-NOTES（例: curl-8_24_0）
       を読み、そこからセキュリティ修正（CVE）と、
-      Rustls バックエンド（lib/vtls/rustls.c）・QUIC（lib/vquic/）・configure の変更を拾う。自前のパッチ 4 本
-      （rustls-http3-ngtcp2-quic、rustls-capath、rustls-pinned-public-key、rustls-pinned-public-key-quic）が
-      触るファイルなので、変更があれば明記する。ungh.cc は第三者のサービスで、止まったら取得失敗として通知する。
+      Rustls バックエンド（lib/vtls/rustls.c）・QUIC（lib/vquic/）・configure の変更を拾う。自前のパッチ 5 本
+      （rustls-http3-ngtcp2-quic、rustls-capath、rustls-pinned-public-key、rustls-pinned-public-key-quic、rustls-sha256）が
+      触るファイルなので、変更があれば明記する。8.24.0 には、master から 7 本のコミット（upstream-rustls-01〜07: Rustls
+      バックエンドを、rustls-ffi 0.15.8 で非推奨になった既定の暗号プロバイダの API から、プロバイダを渡す API に移すもの。
+      afb5a75b94 から 853913ade6）をバックポートしている。新しい版にそれらが入っているか（lib/vtls/rustls.c の
+      cr_get_default_provider と rustls_client_config_builder_new_custom）を明記する。入っていれば、そのパッチ 7 本は外す。ungh.cc は第三者のサービスで、止まったら取得失敗として通知する。
       curl は Ubuntu の debian/ の上にパッケージしている（packaging/curl）。Ubuntu 側の新しい curl の
       パッケージはクラウドからは読めない。
 
@@ -88,7 +91,7 @@ watch:
       GitHub のリリースそのもの（ungh.cc が JSON で返す。github.com と api.github.com はクラウドからは読めない）。
       自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/gemini-api-cli）は、タグのソースから、自前の Go
       （golang-go。docs/golang-build.md）でビルドしたもの。新しい版が出たら、packaging/gemini-api-cli/debian/changelog の版を上げて、
-      scripts/build-in-release.sh resolute gemini-api-cli で作り直す。go.mod の go の行（0.7.0 は 1.26.10）が、自前の Go の版を
+      scripts/build-in-release.sh stonking gemini-api-cli で作り直す。go.mod の go の行（0.7.0 は 1.26.10）が、自前の Go の版を
       超えていないか、cmd/gemini-api と .goreleaser.yaml の ldflags（main.version、main.buildTime）が変わっていないか、
       go:generate や go:embed が増えていないかを明記する。
       認証・設定（GEMINI_API_KEY、configure、whoami）と analyze / files upload / transcribe の変更を明記する。
@@ -116,7 +119,7 @@ watch:
     notes: >-
       GitHub のリリースそのもの（ungh.cc が JSON で返す。github.com と api.github.com はクラウドからは読めない）。
       自前の deb（packaging/tree-sitter-cli）は、タグのソースから、Ubuntu の Rust で（cargo build --release --locked -p tree-sitter-cli、
-      既定の機能）ビルドしたもの。新しい版が出たら、debian/changelog の版を上げて、scripts/build-in-release.sh resolute tree-sitter-cli で作り直す。
+      既定の機能）ビルドしたもの。新しい版が出たら、debian/changelog の版を上げて、scripts/build-in-release.sh stonking tree-sitter-cli で作り直す。
       Cargo.toml の rust-version（0.27.2 は 1.90）が Ubuntu の rustc を超えていないか、crates/cli/Cargo.toml の features（wasm が
       既定に入ったか）を明記する。
       nvim-treesitter（main）が要求する tree-sitter-cli の下限が上がっていないか、
@@ -138,11 +141,11 @@ watch:
       README の「preview」の注記が外れたか、CLI のコマンド（auth、model、generate、mcp）の記述が変わったかを拾う。
 
   - name: software-properties (Ubuntu)
-    source: https://api.launchpad.net/1.0/ubuntu/+archive/primary?ws.op=getPublishedSources&source_name=software-properties&distro_series=https://api.launchpad.net/1.0/ubuntu/resolute&exact_match=true&order_by_date=true&ws.size=10
-    pattern: '"pocket": "(?:Updates|Security)",.*?"source_package_version": "([^"]+)"'
-    have: 0.120.2
+    source: https://api.launchpad.net/1.0/ubuntu/+archive/primary?ws.op=getPublishedSources&source_name=software-properties&distro_series=https://api.launchpad.net/1.0/ubuntu/stonking&exact_match=true&order_by_date=true&ws.size=10
+    pattern: '"pocket": "(?:Release|Updates|Security)",.*?"source_package_version": "([^"]+)"'
+    have: '0.123'
     notes: >-
-      Ubuntu 26.04（resolute）の -updates と -security に出た software-properties の版（例: 0.120.2）を見る。
+      Ubuntu 26.10（stonking）のリリースと -updates、-security に出た software-properties の版（例: 0.123）を見る。
       Launchpad の API が返す JSON の source_package_version で、pocket が Proposed の行は pattern に当たらない。
       日付は取れない。api.launchpad.net は 502 を返すことがある。一度やり直して、それでも駄目なら取得失敗として通知する。
       自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/software-properties）は、Ubuntu の
@@ -199,7 +202,7 @@ watch:
       新しい版が出たら、build.sh の UPSTREAM と SHA256 を替えて作り直す（SHA256 はタグの tarball のもの）。
       ChangeLog の見出しの下から、新しいカーネルへの対応（linux 7.x の FTBFS や oops の修正）と、
       ioctl・モジュールパラメータ（devices、video_nr、card_label、exclusive_caps）の変更を拾う。
-      Ubuntu の v4l2loopback-dkms（resolute は 0.15.3-1ubuntu2）が 0.15.4 以上に追いついたら、自前の deb は要らなくなる
+      Ubuntu の v4l2loopback-dkms（stonking も 0.15.3-1ubuntu2）が 0.15.4 以上に追いついたら、自前の deb は要らなくなる
       （そのとき、/etc/modprobe.d と /etc/modules-load.d の 2 ファイルは自前の deb の conffile なので、残す・消すを決める）。
 
   - name: fcitx5 (Debian)
@@ -209,7 +212,7 @@ watch:
     notes: >-
       Debian sid の fcitx5 の版（sources.debian.org の API が返す JSON で、suites に sid を含む版。日付は取れない）。
       自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/fcitx5、docs/fcitx5-build.md）は、この Debian のパッケージングを
-      Ubuntu 26.04 向けにビルドしたもの。新しい版が出たら、packaging/fcitx5/debian を新しい Debian の debian/ に載せ替えて（変更点は
+      Ubuntu 26.10 向けにビルドしたもの。新しい版が出たら、packaging/fcitx5/debian を新しい Debian の debian/ に載せ替えて（変更点は
       各 changelog に書いてある）、build.sh の ORIG の sha256 を替えて作り直す。変更点は https://salsa.debian.org/input-method-team/fcitx5 の debian/changelog。パッチが当たるか（debian/patches）、control の依存の変化（特に GTK2 フロントエンドと plasma-wayland-protocols の実行時依存、debhelper-compat の版）を明記する。
       入力環境なので、入れ替えたら再ログインして、GTK3・GTK4・Qt・Chrome・ターミナルで入力を確かめる。
 
@@ -220,7 +223,7 @@ watch:
     notes: >-
       Debian sid の fcitx5-qt の版（sources.debian.org の API が返す JSON で、suites に sid を含む版。日付は取れない）。
       自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/fcitx5-qt、docs/fcitx5-build.md）は、この Debian のパッケージングを
-      Ubuntu 26.04 向けにビルドしたもの。新しい版が出たら、packaging/fcitx5-qt/debian を新しい Debian の debian/ に載せ替えて（変更点は
+      Ubuntu 26.10 向けにビルドしたもの。新しい版が出たら、packaging/fcitx5-qt/debian を新しい Debian の debian/ に載せ替えて（変更点は
       各 changelog に書いてある）、build.sh の ORIG の sha256 を替えて作り直す。自前のものは Debian のそのまま（変更なし）。新しい版が出たら control の依存が変わっていないかだけ見る。
       入力環境なので、入れ替えたら再ログインして、GTK3・GTK4・Qt・Chrome・ターミナルで入力を確かめる。
 
@@ -231,7 +234,7 @@ watch:
     notes: >-
       Debian sid の fcitx5-gtk の版（sources.debian.org の API が返す JSON で、suites に sid を含む版。日付は取れない）。
       自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/fcitx5-gtk、docs/fcitx5-build.md）は、この Debian のパッケージングを
-      Ubuntu 26.04 向けにビルドしたもの。新しい版が出たら、packaging/fcitx5-gtk/debian を新しい Debian の debian/ に載せ替えて（変更点は
+      Ubuntu 26.10 向けにビルドしたもの。新しい版が出たら、packaging/fcitx5-gtk/debian を新しい Debian の debian/ に載せ替えて（変更点は
       各 changelog に書いてある）、build.sh の ORIG の sha256 を替えて作り直す。GTK2 の IM モジュールを外している（rules の -DENABLE_GTK2_IM_MODULE=OFF、control の fcitx5-frontend-gtk2 の節と libgtk2.0-dev、.install と .manpages）。新しい版で、これらの場所が動いていないかを明記する。debhelper-compat は 13 に下げてある（Ubuntu 26.04 の debhelper が 13）。
       入力環境なので、入れ替えたら再ログインして、GTK3・GTK4・Qt・Chrome・ターミナルで入力を確かめる。
 
@@ -242,7 +245,7 @@ watch:
     notes: >-
       Debian sid の fcitx5-configtool の版（sources.debian.org の API が返す JSON で、suites に sid を含む版。日付は取れない）。
       自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/fcitx5-configtool、docs/fcitx5-build.md）は、この Debian のパッケージングを
-      Ubuntu 26.04 向けにビルドしたもの。新しい版が出たら、packaging/fcitx5-configtool/debian を新しい Debian の debian/ に載せ替えて（変更点は
+      Ubuntu 26.10 向けにビルドしたもの。新しい版が出たら、packaging/fcitx5-configtool/debian を新しい Debian の debian/ に載せ替えて（変更点は
       各 changelog に書いてある）、build.sh の ORIG の sha256 を替えて作り直す。KDE を外している（rules の -DENABLE_KCM=OFF と KF6DBusAddons / KF6WindowSystem の無効化、control の kde-config-fcitx5 の節と KF6・Plasma 系のビルド依存、debian/not-installed の kcm_fcitx5.mo）。新しい版で、CMakeLists.txt の find_package（特に ENABLE_KCM の外に出た KF6 の必須化）が増えていないかを明記する。
       入力環境なので、入れ替えたら再ログインして、GTK3・GTK4・Qt・Chrome・ターミナルで入力を確かめる。
 
@@ -266,7 +269,7 @@ watch:
       GitHub のリリースそのもの（ungh.cc が JSON で返す。github.com と api.github.com はクラウドからは読めない）。
       自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/gitleaks、docs/gitleaks-build.md）は、タグのソースから
       自前の Go でビルドしたもの（-X=github.com/zricethezav/gitleaks/v8/version.Version=v<版> で版を埋め込む）。新しい版が出たら、
-      debian/changelog の版を上げて、scripts/build-in-release.sh resolute gitleaks で作り直す。go.mod の go の行が自前の Go を超えていないか、
+      debian/changelog の版を上げて、scripts/build-in-release.sh stonking gitleaks で作り直す。go.mod の go の行が自前の Go を超えていないか、
       version パッケージの変数名（ldflags の -X の対象）が変わっていないか、検出ルールの追加（config/gitleaks.toml）が
       scripts/check-publishable.sh の結果（誤検出）に効かないかを明記する。ungh.cc は第三者のサービスで、止まったら取得失敗として通知する。
 
@@ -277,7 +280,7 @@ watch:
     notes: >-
       GitHub のリリースそのもの（ungh.cc が JSON で返す。github.com と api.github.com はクラウドからは読めない）。
       自前の deb（packaging/mcp-language-server、docs/mcp-language-server-build.md）は、タグのソースから自前の Go でビルドしたもの。
-      新しい版が出たら、debian/changelog の版を上げて、scripts/build-in-release.sh resolute mcp-language-server で作り直す。
+      新しい版が出たら、debian/changelog の版を上げて、scripts/build-in-release.sh stonking mcp-language-server で作り直す。
       go.mod の go の行、サポートする言語サーバー（gopls、rust-analyzer、pyright、clangd など）の追加、ツール名や引数の変更
       （MCP クライアント側の設定に効く）を明記する。ungh.cc は第三者のサービスで、止まったら取得失敗として通知する。
 
@@ -288,7 +291,7 @@ watch:
     notes: >-
       Debian sid の golang-1.27 の版（sources.debian.org の API が返す JSON で、suites に sid を含む版。日付は取れない）。
       自前の deb（https://github.com/small-gear-lab/apt-packaging の packaging/golang、docs/golang-build.md）は、この Debian のソース
-      パッケージを Ubuntu 26.04 向けにビルドしたもの（golang-defaults は Ubuntu stonking の 2:1.27~1 を同様に）。新しい版が出たら、
+      パッケージを Ubuntu 26.10 向けにビルドしたもの（golang-defaults は Ubuntu stonking の 2:1.27~1 を同様に）。新しい版が出たら、
       packaging/golang/build.sh <新しい版> で作り直し（約 10 分）、登録して、golang-go などを入れ替える。上流のリリースノート
       （https://go.dev/doc/devel/release）で、セキュリティ修正（CVE）と、標準ライブラリやツールの変更を明記する。1.28 が出たら、
       パッケージ名が golang-1.28 になるので、packaging/golang をコピーして名前を替え、golang-defaults の版も上げる。Go を上げたら、
@@ -302,7 +305,7 @@ watch:
       GitHub のリリースそのもの（ungh.cc が JSON で返す。github.com と api.github.com はクラウドからは読めない。この上流のタグは v なし）。
       Bitwarden のクライアントで、サーバーの API の変更に追従する必要があり、署名の自動化（sgl-reprepro）が頼っているので、
       新しい版が出たら、早めに作り直す。自前の deb（packaging/rbw、docs/rbw-build.md）は、タグのソースから Ubuntu の Rust でビルドしたもの。
-      debian/changelog の版を上げて、scripts/build-in-release.sh resolute rbw で作り直し、登録して、入れ替えたあと rbw stop-agent。
+      debian/changelog の版を上げて、scripts/build-in-release.sh stonking rbw で作り直し、登録して、入れ替えたあと rbw stop-agent。
       CHANGELOG.md の Changed / Fixed、特にログイン方式、pinentry の扱い、設定ファイルの項目の変更を明記する。
       ungh.cc は第三者のサービスで、止まったら取得失敗として通知する。
 
@@ -341,42 +344,42 @@ watch:
     pattern: '^\s+url "https://ffmpeg\.org/releases/ffmpeg-(\d+\.\d+(?:\.\d+)?)\.tar\.xz"'
     have: 9.1
     notes: >-
-      ffmpeg.org のリリースを Homebrew の formula の url の行で読む（日付は取れない）。自前の deb は、packaging/ffmpeg 系のレシピ（docs/ffmpeg-build.md）。上流の新しい版は、検知した日に作り直す方針（day-1 追従）。手順: debian/changelog の先頭の版と build.sh の sha256（上流のアーカイブのもの）を新しい版に更新し、scripts/build-in-release.sh resolute <名前> で作り直して、sgl-reprepro includedeb resolute で登録する。依存の順は scripts/own-deps.py --order。 ffmpeg は、libfdk-aac（nonfree）、libvvenc、libvmaf、libklvanc、AMF ヘッダーを含む（Ubuntu の ffmpeg より機能が多い）ので、epoch は PPA の 10 のまま（10:<版>-0+smallgearlab26.04.1）。debian/ は PPA の ffmpeg 9.1-0build6 のもの。新しい版で configure のオプション（debian/rules）や Build-Depends が変わるなら、Debian の ffmpeg の debian/ の変更も参考にする。RelNotes（doc/RELEASE_NOTES、Changelog）の API 変更（libav* の soname が上がると、obs-studio の再ビルドが要る）を明記する。
+      ffmpeg.org のリリースを Homebrew の formula の url の行で読む（日付は取れない）。自前の deb は、packaging/ffmpeg 系のレシピ（docs/ffmpeg-build.md）。上流の新しい版は、検知した日に作り直す方針（day-1 追従）。手順: debian/changelog の先頭の版と build.sh の sha256（上流のアーカイブのもの）を新しい版に更新し、scripts/build-in-release.sh stonking <名前> で作り直して、sgl-reprepro includedeb stonking で登録する。依存の順は scripts/own-deps.py --order。 ffmpeg は、libfdk-aac（nonfree）、libvvenc、libvmaf、libklvanc、AMF ヘッダーを含む（Ubuntu の ffmpeg より機能が多い）ので、epoch は PPA の 10 のまま（10:<版>-0+smallgearlab26.10.1）。debian/ は PPA の ffmpeg 9.1-0build6 のもの。新しい版で configure のオプション（debian/rules）や Build-Depends が変わるなら、Debian の ffmpeg の debian/ の変更も参考にする。RelNotes（doc/RELEASE_NOTES、Changelog）の API 変更（libav* の soname が上がると、obs-studio の再ビルドが要る）を明記する。
 
   - name: fdk-aac
     source: https://raw.githubusercontent.com/mstorsjo/fdk-aac/master/ChangeLog
     pattern: '^(\d+\.\d+\.\d+)$'
     have: 3.0.0
     notes: >-
-      リリースが無い（GitHub のリリースも ungh も 404）ので、ChangeLog の先頭の版の行で読む。自前の deb は、packaging/ffmpeg 系のレシピ（docs/ffmpeg-build.md）。上流の新しい版は、検知した日に作り直す方針（day-1 追従）。手順: debian/changelog の先頭の版と build.sh の sha256（上流のアーカイブのもの）を新しい版に更新し、scripts/build-in-release.sh resolute <名前> で作り直して、sgl-reprepro includedeb resolute で登録する。依存の順は scripts/own-deps.py --order。 ffmpeg と obs-studio が使うので、soname（libfdk-aac2）が変わったら ffmpeg と obs-studio も作り直す。
+      リリースが無い（GitHub のリリースも ungh も 404）ので、ChangeLog の先頭の版の行で読む。自前の deb は、packaging/ffmpeg 系のレシピ（docs/ffmpeg-build.md）。上流の新しい版は、検知した日に作り直す方針（day-1 追従）。手順: debian/changelog の先頭の版と build.sh の sha256（上流のアーカイブのもの）を新しい版に更新し、scripts/build-in-release.sh stonking <名前> で作り直して、sgl-reprepro includedeb stonking で登録する。依存の順は scripts/own-deps.py --order。 ffmpeg と obs-studio が使うので、soname（libfdk-aac2）が変わったら ffmpeg と obs-studio も作り直す。
 
   - name: vvenc
     source: https://ungh.cc/repos/fraunhoferhhi/vvenc/releases/latest
     pattern: '"tag":"v(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
     have: 1.14.0
     notes: >-
-      GitHub のリリースそのもの（ungh.cc）。自前の deb は、packaging/ffmpeg 系のレシピ（docs/ffmpeg-build.md）。上流の新しい版は、検知した日に作り直す方針（day-1 追従）。手順: debian/changelog の先頭の版と build.sh の sha256（上流のアーカイブのもの）を新しい版に更新し、scripts/build-in-release.sh resolute <名前> で作り直して、sgl-reprepro includedeb resolute で登録する。依存の順は scripts/own-deps.py --order。 ffmpeg が使う（libvvenc の soname が変わると、パッケージ名が libvvenc1.<N> に変わり、ffmpeg と obs-studio の再ビルドが要る。1.14.0 で libvvenc1.14 になった）。
+      GitHub のリリースそのもの（ungh.cc）。自前の deb は、packaging/ffmpeg 系のレシピ（docs/ffmpeg-build.md）。上流の新しい版は、検知した日に作り直す方針（day-1 追従）。手順: debian/changelog の先頭の版と build.sh の sha256（上流のアーカイブのもの）を新しい版に更新し、scripts/build-in-release.sh stonking <名前> で作り直して、sgl-reprepro includedeb stonking で登録する。依存の順は scripts/own-deps.py --order。 ffmpeg が使う（libvvenc の soname が変わると、パッケージ名が libvvenc1.<N> に変わり、ffmpeg と obs-studio の再ビルドが要る。1.14.0 で libvvenc1.14 になった）。
 
   - name: vmaf
     source: https://ungh.cc/repos/Netflix/vmaf/releases/latest
     pattern: '"tag":"v(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
     have: 3.2.1
     notes: >-
-      GitHub のリリースそのもの（ungh.cc）。自前の deb は、packaging/ffmpeg 系のレシピ（docs/ffmpeg-build.md）。上流の新しい版は、検知した日に作り直す方針（day-1 追従）。手順: debian/changelog の先頭の版と build.sh の sha256（上流のアーカイブのもの）を新しい版に更新し、scripts/build-in-release.sh resolute <名前> で作り直して、sgl-reprepro includedeb resolute で登録する。依存の順は scripts/own-deps.py --order。 ffmpeg の libvmaf が使う（libvmaf3 の soname が変わると ffmpeg の再ビルドが要る）。ビルドに python3-sureal が要る。
+      GitHub のリリースそのもの（ungh.cc）。自前の deb は、packaging/ffmpeg 系のレシピ（docs/ffmpeg-build.md）。上流の新しい版は、検知した日に作り直す方針（day-1 追従）。手順: debian/changelog の先頭の版と build.sh の sha256（上流のアーカイブのもの）を新しい版に更新し、scripts/build-in-release.sh stonking <名前> で作り直して、sgl-reprepro includedeb stonking で登録する。依存の順は scripts/own-deps.py --order。 ffmpeg の libvmaf が使う（libvmaf3 の soname が変わると ffmpeg の再ビルドが要る）。ビルドに python3-sureal が要る。
 
   - name: amf
     source: https://ungh.cc/repos/GPUOpen-LibrariesAndSDKs/AMF/releases/latest
     pattern: '"tag":"v(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
     have: 1.5.3
     notes: >-
-      GitHub のリリースそのもの（ungh.cc）。amf-codec-headers（ヘッダーだけ）で、ffmpeg の AMF エンコーダーのビルドに使う。自前の deb は、packaging/ffmpeg 系のレシピ（docs/ffmpeg-build.md）。上流の新しい版は、検知した日に作り直す方針（day-1 追従）。手順: debian/changelog の先頭の版と build.sh の sha256（上流のアーカイブのもの）を新しい版に更新し、scripts/build-in-release.sh resolute <名前> で作り直して、sgl-reprepro includedeb resolute で登録する。依存の順は scripts/own-deps.py --order。
+      GitHub のリリースそのもの（ungh.cc）。amf-codec-headers（ヘッダーだけ）で、ffmpeg の AMF エンコーダーのビルドに使う。自前の deb は、packaging/ffmpeg 系のレシピ（docs/ffmpeg-build.md）。上流の新しい版は、検知した日に作り直す方針（day-1 追従）。手順: debian/changelog の先頭の版と build.sh の sha256（上流のアーカイブのもの）を新しい版に更新し、scripts/build-in-release.sh stonking <名前> で作り直して、sgl-reprepro includedeb stonking で登録する。依存の順は scripts/own-deps.py --order。
 
   - name: sureal
     source: https://raw.githubusercontent.com/Netflix/sureal/master/sureal/__init__.py
     pattern: '^__version__ = "(\d+\.\d+\.\d+)"'
     have: 0.9.0
     notes: >-
-      ungh のリリースは 2020 年で止まっている（v0.5.1）ので、__init__.py の __version__ で読む。vmaf のビルド依存（python3-sureal）。自前の deb は、packaging/ffmpeg 系のレシピ（docs/ffmpeg-build.md）。上流の新しい版は、検知した日に作り直す方針（day-1 追従）。手順: debian/changelog の先頭の版と build.sh の sha256（上流のアーカイブのもの）を新しい版に更新し、scripts/build-in-release.sh resolute <名前> で作り直して、sgl-reprepro includedeb resolute で登録する。依存の順は scripts/own-deps.py --order。
+      ungh のリリースは 2020 年で止まっている（v0.5.1）ので、__init__.py の __version__ で読む。vmaf のビルド依存（python3-sureal）。自前の deb は、packaging/ffmpeg 系のレシピ（docs/ffmpeg-build.md）。上流の新しい版は、検知した日に作り直す方針（day-1 追従）。手順: debian/changelog の先頭の版と build.sh の sha256（上流のアーカイブのもの）を新しい版に更新し、scripts/build-in-release.sh stonking <名前> で作り直して、sgl-reprepro includedeb stonking で登録する。依存の順は scripts/own-deps.py --order。
 
   - name: obs-studio
     source: https://ungh.cc/repos/obsproject/obs-studio/releases/latest
@@ -393,7 +396,7 @@ watch:
     notes: >-
       自作（small-gear-lab/ripgsed）。このマシンの sed と grep の実体で、update-alternatives で /usr/local/bin の sed と grep に登録してある。
       自前の deb は packaging/ripgsed（docs/ripgsed-build.md）で、タグのソースから Ubuntu の Rust でビルドしたもの。
-      新しい版が出たら、debian/changelog の版を上げ、scripts/build-in-release.sh resolute ripgsed で作り直して、登録する。
+      新しい版が出たら、debian/changelog の版を上げ、scripts/build-in-release.sh stonking ripgsed で作り直して、登録する。
 
   - name: gyazo-mcp-server
     source: https://ungh.cc/repos/ishii-masaki-646/gyazo-mcp-server/releases/latest
@@ -402,7 +405,7 @@ watch:
     notes: >-
       自作（ishii-masaki-646/gyazo-mcp-server）。自前の deb は packaging/gyazo-mcp-server（docs/gyazo-mcp-server-build.md）で、
       タグのソースから Ubuntu の Rust でビルドしたもの。鍵や token は deb に入れない。
-      新しい版が出たら、debian/changelog の版を上げ、scripts/build-in-release.sh resolute gyazo-mcp-server で作り直して、登録する。
+      新しい版が出たら、debian/changelog の版を上げ、scripts/build-in-release.sh stonking gyazo-mcp-server で作り直して、登録する。
 
   - name: ios-webkit-debug-proxy
     source: https://ungh.cc/repos/google/ios-webkit-debug-proxy/releases/latest
@@ -411,7 +414,7 @@ watch:
     notes: >-
       GitHub のリリースそのもの（ungh.cc）。Ubuntu にパッケージがないので、自前の deb（packaging/ios-webkit-debug-proxy、docs/ios-webkit-debug-proxy-build.md）は、
       タグのソースを Ubuntu の libimobiledevice でビルドしたもの。新しい版が出たら、debian/changelog の版と build.sh の sha256 を更新して、
-      scripts/build-in-release.sh resolute ios-webkit-debug-proxy で作り直し、登録する。
+      scripts/build-in-release.sh stonking ios-webkit-debug-proxy で作り直し、登録する。
 
   - name: rclone
     source: https://ungh.cc/repos/rclone/rclone/releases/latest
@@ -419,5 +422,5 @@ watch:
     have: 1.76.1
     notes: >-
       GitHub のリリースそのもの（ungh.cc）。Ubuntu の rclone は 1.60.1（ESM）なので、自前の deb（packaging/rclone、docs/rclone-build.md）は、タグからソースビルドしたもの。
-      新しい版が出たら、debian/changelog の先頭と build.sh の既定の版を更新して、scripts/build-in-release.sh resolute rclone で作り直し、登録する。
+      新しい版が出たら、debian/changelog の先頭と build.sh の既定の版を更新して、scripts/build-in-release.sh stonking rclone で作り直し、登録する。
       Go の最低版（go.mod の go 行）が、自前の golang-go（1.27）以下か確認する。
