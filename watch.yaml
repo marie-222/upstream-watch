@@ -322,12 +322,12 @@ watch:
   - name: git
     source: https://raw.githubusercontent.com/Homebrew/homebrew-core/master/Formula/g/git.rb
     pattern: '^\s+url "https://mirrors\.edge\.kernel\.org/pub/software/scm/git/git-(\d+\.\d+\.\d+)\.tar\.xz"'
-    have: 2.56.1
+    have: 2.98.0
     notes: >-
       git/git には GitHub のリリースが無い（ungh.cc も 404）ので、Homebrew の formula の url の行（kernel.org の tarball の版）で代用する。日付は取れない。
       自前の deb（packaging/git、docs/git-build.md）は、Ubuntu の debian/ からパッチを外して新しい版に載せたもの。
       新しい版を作るときは、必ず docs/git-build.md の「What was changed」の手順で、Ubuntu のパッチ（apt-get source git の debian/patches）が
-      新しい版に入っているかを、内容で確かめ直す。2.56.x 以外の版では、確認が済むまでビルドしない。Documentation/RelNotes/<版>.adoc の
+      新しい版に入っているかを、内容で確かめ直す。2.98.0 より新しい版は、確認が済むまでビルドしない。Documentation/RelNotes/<版>.adoc の
       セキュリティ関連の項目と、Rust 関連（Cargo.toml、NO_RUST）の変更を明記する。
 
   - name: mainline
