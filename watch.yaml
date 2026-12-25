@@ -252,7 +252,7 @@ watch:
   - name: obsidian
     source: https://ungh.cc/repos/obsidianmd/obsidian-releases/releases/latest
     pattern: '"tag":"v(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
-    have: 1.15.1
+    have: 1.16.2
     notes: >-
       GitHub のリリースそのもの（ungh.cc が JSON で返す。github.com と api.github.com はクラウドからは読めない）。
       自前のレシピ（https://github.com/small-gear-lab/apt-packaging の packaging/obsidian、docs/vendor-debs.md）は、ベンダの .deb を
