@@ -392,9 +392,9 @@ watch:
   - name: ripgsed
     source: https://ungh.cc/repos/small-gear-lab/ripgsed/releases/latest
     pattern: '"tag":"v(\d+\.\d+\.\d+)",.*?"publishedAt":"(\d{4}-\d{2}-\d{2})'
-    have: 0.2.2
+    have: 0.2.3
     notes: >-
-      自作（small-gear-lab/ripgsed）。このマシンの sed と grep の実体で、update-alternatives で /usr/local/bin の sed と grep に登録してある。
+      自作（small-gear-lab/ripgsed）。このマシンの sed と grep の実体で、同じ名前の Essential パッケージ（/usr/bin/sed、/usr/bin/grep）で GNU のものを置き換えている。
       自前の deb は packaging/ripgsed（docs/ripgsed-build.md）で、タグのソースから Ubuntu の Rust でビルドしたもの。
       新しい版が出たら、debian/changelog の版を上げ、scripts/build-in-release.sh stonking ripgsed で作り直して、登録する。
 
